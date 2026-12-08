@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f3eadb" />
+    <meta name="description" content="A Little Light · 每日陪伴。Coal keeps you company." />
+    <title>Willa &amp; Coal</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23f3eadb'/%3E%3Ccircle cx='16' cy='18' r='8' fill='%23161616'/%3E%3Ccircle cx='13.2' cy='17' r='1.7' fill='%238fe06a'/%3E%3Ccircle cx='18.8' cy='17' r='1.7' fill='%238fe06a'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <main class="phone">
+      <header class="top">
+        <h1 class="brand" id="brand">
+          <svg class="leaf" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 28c.2-7 4.2-12.5 12-16.5-2.2 8.2-6.2 13.2-12 16.5z" fill="#6e8f55"/>
+            <path d="M16 28C15.6 20 11.2 12.5 4 8.5 6.2 17 10.4 22.8 16 28z" fill="#2c4a38"/>
+            <path d="M16 27.2V9" stroke="#f4ead8" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+          <span id="titleText">Willa &amp; Coal</span>
+        </h1>
+        <button type="button" class="lang" id="langBtn">EN</button>
+      </header>
+      <p class="tagline" id="tagline">每个故事，都从一点光开始。</p>
+
+      <!-- Placeholder hero. Replace this whole section when a home illustration is ready. -->
+      <section class="hero" data-art-slot="hero" aria-hidden="true">
+        <span class="sun"></span>
+        <span class="hill hill-back"></span>
+        <span class="hill hill-front"></span>
+        <span class="tree t1"></span>
+        <span class="tree t2"></span>
+        <span class="tree t3"></span>
+        <span class="path"></span>
+      </section>
+
+      <article class="card is-greeting" id="card">
+        <header class="card-head">
+          <h2 id="cardTitle">A Little Light · 每日陪伴</h2>
+          <button type="button" class="icon-btn" id="soundBtn" aria-pressed="false" aria-label="打开喵声">
+            <svg id="soundOn" viewBox="0 0 24 24" hidden aria-hidden="true">
+              <path d="M4 9.5 h3.2 l4.2-3.2 v11.4 l-4.2-3.2 H4z" fill="currentColor"/>
+              <path d="M15.5 9.2 a4.2 4.2 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M17.6 7 a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <svg id="soundOff" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.5 9.5 h3.2 l4.2-3.2 v11.4 l-4.2-3.2 H3.5z" fill="currentColor"/>
+              <path d="M16 9.2 l5 5.6 M21 9.2 l-5 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </header>
+        <p class="period" id="period"></p>
+        <div class="coal-wrap">
+          <button type="button" class="coal-btn" id="coalBtn">
+            <span class="coal-visual">
+              <img id="coalImg" class="coal-photo" alt="" hidden />
+              <svg id="coalSvg" class="kitten" data-pose="hello" viewBox="0 0 200 200" aria-hidden="true">
+                <!-- hello: sitting, eyes open -->
+                <g class="pose pose-hello">
+                  <path class="tail" d="M68 156 C30 154 22 112 50 98" fill="none" stroke="#161616" stroke-width="13" stroke-linecap="round"/>
+                  <ellipse cx="108" cy="152" rx="48" ry="34" fill="#161616"/>
+                  <ellipse cx="86" cy="180" rx="14" ry="8.5" fill="#121212"/>
+                  <ellipse cx="126" cy="180" rx="14" ry="8.5" fill="#121212"/>
+                  <circle cx="114" cy="90" r="44" fill="#161616"/>
+                  <path d="M78 68 L66 26 L110 58 Z" fill="#161616"/>
+                  <path d="M150 68 L166 24 L120 56 Z" fill="#161616"/>
+                  <path d="M82 64 L76 38 L104 58 Z" fill="#7a4552"/>
+                  <path d="M146 62 L156 36 L124 56 Z" fill="#7a4552"/>
+                  <g class="eyes-open">
+                    <ellipse cx="98" cy="92" rx="12" ry="14" fill="#8fe06a"/>
+                    <ellipse cx="132" cy="92" rx="12" ry="14" fill="#8fe06a"/>
+                    <ellipse cx="99" cy="94" rx="5.8" ry="7.6" fill="#102016"/>
+                    <ellipse cx="133" cy="94" rx="5.8" ry="7.6" fill="#102016"/>
+                    <circle cx="94" cy="88" r="2.5" fill="#fff"/>
+                    <circle cx="128" cy="88" r="2.5" fill="#fff"/>
+                    <ellipse class="eyelid" cx="98" cy="92" rx="13" ry="15" fill="#161616"/>
+                    <ellipse class="eyelid" cx="132" cy="92" rx="13" ry="15" fill="#161616"/>
+                  </g>
+                  <g class="eyes-squint">
+                    <path d="M86 94 Q98 84 110 94" fill="none" stroke="#8fe06a" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M120 94 Q132 84 144 94" fill="none" stroke="#8fe06a" stroke-width="3.2" stroke-linecap="round"/>
+                  </g>
+                  <ellipse cx="116" cy="110" rx="11" ry="8" fill="#242424"/>
+                  <path d="M112 108 L120 108 L116 113 Z" fill="#f0a8b0"/>
+                  <path d="M116 113 Q112 118 107 115" fill="none" stroke="#efe4d4" stroke-width="1.3" stroke-linecap="round"/>
+                  <path d="M116 113 Q120 118 125 115" fill="none" stroke="#efe4d4" stroke-width="1.3" stroke-linecap="round"/>
+                  <g stroke="#f4ecdf" stroke-width="1.15" stroke-linecap="round" opacity="0.9">
+                    <path d="M70 102 H94"/><path d="M68 110 H94"/>
+                    <path d="M138 102 H164"/><path d="M138 110 H166"/>
+                  </g>
+                </g>
+
+                <!-- happy: smile eyes -->
+                <g class="pose pose-happy">
+                  <path class="tail" d="M64 148 C26 132 30 96 58 90" fill="none" stroke="#161616" stroke-width="13" stroke-linecap="round"/>
+                  <ellipse cx="108" cy="152" rx="48" ry="34" fill="#161616"/>
+                  <ellipse cx="86" cy="180" rx="14" ry="8.5" fill="#121212"/>
+                  <ellipse cx="126" cy="180" rx="14" ry="8.5" fill="#121212"/>
+                  <circle cx="114" cy="90" r="44" fill="#161616"/>
+                  <path d="M78 68 L66 26 L110 58 Z" fill="#161616"/>
+                  <path d="M150 68 L166 24 L120 56 Z" fill="#161616"/>
+                  <path d="M82 64 L76 38 L104 58 Z" fill="#7a4552"/>
+                  <path d="M146 62 L156 36 L124 56 Z" fill="#7a4552"/>
+                  <g class="eyes-open">
+                    <path d="M84 96 Q98 80 112 96" fill="none" stroke="#9ae878" stroke-width="3.4" stroke-linecap="round"/>
+                    <path d="M118 96 Q132 80 146 96" fill="none" stroke="#9ae878" stroke-width="3.4" stroke-linecap="round"/>
+                    <ellipse class="eyelid" cx="98" cy="90" rx="14" ry="10" fill="#161616"/>
+                    <ellipse class="eyelid" cx="132" cy="90" rx="14" ry="10" fill="#161616"/>
+                  </g>
+                  <g class="eyes-squint">
+                    <path d="M86 96 H110" stroke="#9ae878" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M120 96 H144" stroke="#9ae878" stroke-width="3.2" stroke-linecap="round"/>
+                  </g>
+                  <ellipse cx="86" cy="108" rx="8" ry="5" fill="#e09096" opacity="0.55"/>
+                  <ellipse cx="146" cy="108" rx="8" ry="5" fill="#e09096" opacity="0.55"/>
+                  <ellipse cx="116" cy="112" rx="11" ry="8" fill="#242424"/>
+                  <path d="M112 110 L120 110 L116 115 Z" fill="#f0a8b0"/>
+                  <path d="M104 118 Q116 128 130 118" fill="none" stroke="#efe4d4" stroke-width="1.6" stroke-linecap="round"/>
+                  <g stroke="#f4ecdf" stroke-width="1.15" stroke-linecap="round" opacity="0.9">
+                    <path d="M70 104 H94"/><path d="M68 112 H94"/>
+                    <path d="M138 104 H164"/><path d="M138 112 H166"/>
+                  </g>
+                </g>
+
+                <!-- curious: wide eyes, tall ears -->
+                <g class="pose pose-curious">
+                  <path class="tail" d="M70 156 C36 160 24 120 46 104" fill="none" stroke="#161616" stroke-width="13" stroke-linecap="round"/>
+                  <ellipse cx="108" cy="154" rx="46" ry="32" fill="#161616"/>
+                  <ellipse cx="88" cy="180" rx="13" ry="8" fill="#121212"/>
+                  <ellipse cx="126" cy="180" rx="13" ry="8" fill="#121212"/>
+                  <circle cx="116" cy="92" r="42" fill="#161616"/>
+                  <path d="M80 70 L62 16 L112 56 Z" fill="#161616"/>
+                  <path d="M150 68 L174 14 L122 54 Z" fill="#161616"/>
+                  <path d="M84 64 L74 32 L106 56 Z" fill="#7a4552"/>
+                  <path d="M148 60 L162 30 L124 54 Z" fill="#7a4552"/>
+                  <g class="eyes-open">
+                    <ellipse cx="100" cy="94" rx="13" ry="15" fill="#8fe06a"/>
+                    <ellipse cx="134" cy="94" rx="13" ry="15" fill="#8fe06a"/>
+                    <ellipse cx="100" cy="90" rx="5.4" ry="6.6" fill="#102016"/>
+                    <ellipse cx="134" cy="90" rx="5.4" ry="6.6" fill="#102016"/>
+                    <circle cx="96" cy="86" r="2.6" fill="#fff"/>
+                    <circle cx="130" cy="86" r="2.6" fill="#fff"/>
+                    <ellipse class="eyelid" cx="100" cy="94" rx="14" ry="16" fill="#161616"/>
+                    <ellipse class="eyelid" cx="134" cy="94" rx="14" ry="16" fill="#161616"/>
+                  </g>
+                  <g class="eyes-squint">
+                    <path d="M88 94 Q100 86 112 94" fill="none" stroke="#8fe06a" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M122 94 Q134 86 146 94" fill="none" stroke="#8fe06a" stroke-width="3" stroke-linecap="round"/>
+                  </g>
+                  <ellipse cx="118" cy="112" rx="10" ry="7" fill="#242424"/>
+                  <path d="M114 110 L122 110 L118 115 Z" fill="#f0a8b0"/>
+                  <path d="M118 115 v4" stroke="#efe4d4" stroke-width="1.2" stroke-linecap="round"/>
+                  <g stroke="#f4ecdf" stroke-width="1.15" stroke-linecap="round" opacity="0.9">
+                    <path d="M74 106 H98"/><path d="M72 114 H98"/>
+                    <path d="M140 104 H166"/><path d="M140 112 H168"/>
+                  </g>
+                </g>
+
+                <!-- comfort: soft eyes, a paw reaching out -->
+                <g class="pose pose-comfort">
+                  <path class="tail" d="M66 160 C28 158 24 124 46 112" fill="none" stroke="#161616" stroke-width="13" stroke-linecap="round"/>
+                  <ellipse cx="104" cy="154" rx="48" ry="34" fill="#161616"/>
+                  <ellipse cx="84" cy="180" rx="14" ry="8.5" fill="#121212"/>
+                  <ellipse cx="150" cy="162" rx="13" ry="9" fill="#141414"/>
+                  <g transform="rotate(-7 112 96)">
+                    <circle cx="112" cy="94" r="43" fill="#161616"/>
+                    <path d="M76 72 L66 32 L108 62 Z" fill="#161616"/>
+                    <path d="M146 70 L162 30 L118 60 Z" fill="#161616"/>
+                    <path d="M80 68 L74 42 L102 62 Z" fill="#7a4552"/>
+                    <path d="M142 66 L152 40 L120 60 Z" fill="#7a4552"/>
+                    <g class="eyes-open">
+                      <ellipse cx="96" cy="98" rx="12" ry="13" fill="#8fe06a"/>
+                      <ellipse cx="128" cy="98" rx="12" ry="13" fill="#8fe06a"/>
+                      <ellipse cx="97" cy="100" rx="5.5" ry="7" fill="#102016"/>
+                      <ellipse cx="129" cy="100" rx="5.5" ry="7" fill="#102016"/>
+                      <ellipse cx="96" cy="90" rx="13" ry="9" fill="#161616"/>
+                      <ellipse cx="128" cy="90" rx="13" ry="9" fill="#161616"/>
+                      <circle cx="93" cy="100" r="2.1" fill="#fff"/>
+                      <circle cx="125" cy="100" r="2.1" fill="#fff"/>
+                    </g>
+                    <g class="eyes-squint">
+                      <path d="M84 98 Q96 92 108 98" fill="none" stroke="#8fe06a" stroke-width="3" stroke-linecap="round"/>
+                      <path d="M116 98 Q128 92 140 98" fill="none" stroke="#8fe06a" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+                    <ellipse cx="112" cy="114" rx="10" ry="7" fill="#242424"/>
+                    <path d="M108 112 L116 112 L112 117 Z" fill="#f0a8b0"/>
+                    <path d="M112 117 Q108 121 104 119" fill="none" stroke="#efe4d4" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M112 117 Q116 121 120 119" fill="none" stroke="#efe4d4" stroke-width="1.2" stroke-linecap="round"/>
+                  </g>
+                  <g stroke="#f4ecdf" stroke-width="1.15" stroke-linecap="round" opacity="0.9">
+                    <path d="M62 112 H86"/><path d="M60 120 H86"/>
+                    <path d="M132 108 H156"/><path d="M132 116 H158"/>
+                  </g>
+                </g>
+
+                <!-- sleep: curled up -->
+                <g class="pose pose-sleep">
+                  <ellipse cx="112" cy="132" rx="62" ry="40" fill="#161616"/>
+                  <path class="tail" d="M162 138 C186 118 168 86 124 98" fill="none" stroke="#161616" stroke-width="12" stroke-linecap="round"/>
+                  <ellipse cx="118" cy="148" rx="22" ry="12" fill="#141414"/>
+                  <circle cx="74" cy="118" r="36" fill="#161616"/>
+                  <path d="M48 102 L40 68 L76 92 Z" fill="#161616"/>
+                  <path d="M86 92 L108 64 L102 108 Z" fill="#161616"/>
+                  <path d="M52 98 L48 76 L72 92 Z" fill="#7a4552"/>
+                  <path d="M90 90 L102 74 L98 102 Z" fill="#7a4552"/>
+                  <g class="eyes-open">
+                    <path d="M56 118 Q66 112 76 118" fill="none" stroke="#9ae878" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M82 116 Q92 110 102 116" fill="none" stroke="#9ae878" stroke-width="2.8" stroke-linecap="round"/>
+                  </g>
+                  <g class="eyes-squint">
+                    <path d="M56 118 Q66 114 76 118" fill="none" stroke="#9ae878" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M82 116 Q92 112 102 116" fill="none" stroke="#9ae878" stroke-width="2.6" stroke-linecap="round"/>
+                  </g>
+                  <path d="M72 128 L80 128 L76 132 Z" fill="#f0a8b0"/>
+                  <g stroke="#f4ecdf" stroke-width="1.05" stroke-linecap="round" opacity="0.85">
+                    <path d="M40 124 H58"/><path d="M40 130 H56"/>
+                  </g>
+                </g>
+              </svg>
+            </span>
+          </button>
+          <span class="bubble" id="bubble" aria-hidden="true"></span>
+        </div>
+        <p class="line" id="line" aria-live="polite"></p>
+        <p class="chip" id="moodChip" hidden></p>
+        <div class="moods" id="moods" role="group"></div>
+        <section class="forest" aria-labelledby="forestLabel">
+          <div class="forest-head">
+            <h3 id="forestLabel">我的森林</h3>
+            <p class="forest-count" id="forestCount"></p>
+          </div>
+          <div class="forest-scene" id="forestScene"></div>
+        </section>
+      </article>
+      <p class="toast" id="toast" hidden></p>
+      <noscript><p class="tagline">打开 JavaScript 后，Coal 才能陪你。</p></noscript>
+    </main>
+    <script src="data.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
