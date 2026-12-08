@@ -25,6 +25,9 @@ window.WC_DATA = {
     ],
     lanternOff: "assets/map/lantern-off.png",
     lanternOn: "assets/map/lantern-on.png",
+    forestMap: "assets/map/forest-map.jpg",
+    spots: "assets/map/lantern-spots.json",
+    willa: "assets/characters/willa-lantern.png",
     meow: "assets/sfx/meow.wav"
   },
 
@@ -43,7 +46,9 @@ window.WC_DATA = {
       unmute: "打开喵声",
       mute: "关闭喵声",
       todayMood: "今天 · {mood}",
-      resetToast: "已重置。可以再走一遍。"
+      resetToast: "已重置。先亮了四盏灯，今天还可以再点一盏。",
+      mapAlt: "夜里的森林小路，从小屋通向发光的大树",
+      willaAlt: "Willa 提着灯，走在小路上"
     },
     en: {
       tagline: "Every story begins with a little light.",
@@ -59,7 +64,9 @@ window.WC_DATA = {
       unmute: "Unmute meow",
       mute: "Mute meow",
       todayMood: "Today · {mood}",
-      resetToast: "Reset. You can try the flow again."
+      resetToast: "Reset. Four lanterns are lit, and you can still light today's.",
+      mapAlt: "A night forest path from the cottage up to the glowing tree",
+      willaAlt: "Willa walking the path with her lantern"
     }
   },
 

@@ -460,90 +460,106 @@ button:focus-visible {
   color: var(--forest);
 }
 
-.forest-scene {
-  position: relative;
-  height: 108px;
+.forest-scroll {
+  height: min(48vh, 420px);
+  min-height: 260px;
+  overflow-x: hidden;
+  overflow-y: auto;
   border-radius: 16px;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 4px;
-  padding: 28px 8px 12px;
-  background-image:
-    radial-gradient(1.5px 1.5px at 18% 28%, rgba(255, 248, 230, 0.9), transparent),
-    radial-gradient(1.4px 1.4px at 72% 20%, rgba(255, 248, 230, 0.75), transparent),
-    radial-gradient(1px 1px at 46% 16%, rgba(255, 248, 230, 0.7), transparent),
-    radial-gradient(1.2px 1.2px at 84% 36%, rgba(255, 248, 230, 0.55), transparent),
-    radial-gradient(90px 28px at 8% 100%, #345443, transparent 70%),
-    radial-gradient(80px 26px at 96% 100%, #2c4638, transparent 70%),
-    linear-gradient(180deg, #24344e 0%, #1a2740 58%, #24382e 100%);
+  background: #101820;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
-.ftree {
-  position: absolute;
-  bottom: 18px;
-  z-index: 0;
-  width: 0;
-  height: 0;
-  border-left: 13px solid transparent;
-  border-right: 13px solid transparent;
-  border-bottom: 38px solid #173028;
-}
-
-.ftree.f1 { left: 10px; }
-.ftree.f2 {
-  right: 12px;
-  bottom: 14px;
-  border-left-width: 16px;
-  border-right-width: 16px;
-  border-bottom-width: 50px;
-}
-.ftree.f3 {
-  left: 34px;
-  bottom: 16px;
-  border-bottom-width: 26px;
-  border-bottom-color: #1e3a30;
-}
-
-.lantern {
+.forest-map {
   position: relative;
-  z-index: 1;
-  width: 42px;
-  height: 54px;
-  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 1080 / 3240;
 }
 
-.lantern svg,
+.forest-map-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.72);
+  pointer-events: none;
+}
+
+/* Post foot sits at x=82.5/256, y=245/256 of the sprite. Width is 12% of the map. */
+.lantern {
+  position: absolute;
+  z-index: 2;
+  width: 12%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
 .lantern img {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.lantern img[hidden],
-.lantern .lantern-fallback[hidden] { display: none; }
-
-.lantern.off { opacity: 0.72; }
-
-.lantern.on {
-  filter: drop-shadow(0 0 7px rgba(255, 206, 120, 0.95));
+.lantern .halo {
+  position: absolute;
+  left: 40%;
+  top: 16%;
+  width: 50%;
+  height: 50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 164, 0.95) 0%, rgba(255, 176, 72, 0.38) 42%, rgba(255, 160, 40, 0) 72%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.lantern.wait {
-  animation: waitglow 2.6s ease-in-out infinite;
+.lantern.on .halo {
+  animation: halo-flicker 3.6s ease-in-out infinite;
 }
 
-@keyframes waitglow {
-  0%, 100% { transform: translateY(0); opacity: 0.72; }
-  50% { transform: translateY(-3px); opacity: 1; }
+@keyframes halo-flicker {
+  0%, 100% { opacity: 0.55; transform: scale(0.96); }
+  46% { opacity: 0.95; transform: scale(1.04); }
+  68% { opacity: 0.42; transform: scale(0.92); }
+  82% { opacity: 0.8; transform: scale(1); }
 }
 
-.lantern.just-on { animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.lantern.bloom img {
+  animation: lantern-bloom 0.9s ease;
+}
 
-@keyframes pop {
-  0% { transform: scale(0.55); }
-  100% { transform: scale(1); }
+.lantern.bloom .halo {
+  animation: halo-bloom 0.9s ease;
+}
+
+@keyframes lantern-bloom {
+  0% { filter: brightness(1); }
+  40% { filter: brightness(1.55); }
+  100% { filter: brightness(1); }
+}
+
+@keyframes halo-bloom {
+  0% { opacity: 0.15; transform: scale(0.45); }
+  42% { opacity: 1; transform: scale(1.45); }
+  100% { opacity: 0.85; transform: scale(1); }
+}
+
+.willa {
+  position: absolute;
+  z-index: 3;
+  width: 20%;
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.38));
+  transition: opacity 0.8s ease;
+}
+
+.willa.show {
+  opacity: 1;
+  transition-duration: 0.45s;
 }
 
 .spark {
@@ -559,11 +575,11 @@ button:focus-visible {
 }
 
 .toast {
-  position: absolute;
+  position: fixed;
   left: 50%;
   bottom: calc(16px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  z-index: 5;
+  z-index: 30;
   margin: 0;
   padding: 10px 16px;
   border-radius: 999px;
@@ -588,10 +604,12 @@ button:focus-visible {
   .eyelid,
   .card.is-playing .coal-visual,
   .card.is-sleeping .coal-visual,
-  .lantern.wait,
-  .lantern.just-on,
+  .lantern.on .halo,
+  .lantern.bloom img,
+  .lantern.bloom .halo,
   .coal-btn.is-flick .tail,
   .coal-btn.is-hop .coal-visual {
     animation: none;
   }
+  .willa { transition: none; }
 }

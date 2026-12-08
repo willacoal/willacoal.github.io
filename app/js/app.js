@@ -6,7 +6,14 @@
   if (!DATA) return;
 
   var KEY = "willaCoal.littleLight.v1";
-  var MAX_LANTERNS = 6;
+  var DEMO_LIT = 4;
+  /* Foot of the wooden post inside the 256px lantern sprite. */
+  var POST_X = 82.5 / 256;
+  var POST_Y = 245 / 256;
+  var LANTERN_W = 0.12;
+  var WILLA_W = 0.2;
+  var WILLA_FOOT_X = 0.526;
+  var WILLA_FOOT_Y = 0.978;
 
   var state = load();
   var session = freshSession();
@@ -33,7 +40,12 @@
   var moodsEl = document.getElementById("moods");
   var forestLabel = document.getElementById("forestLabel");
   var forestCount = document.getElementById("forestCount");
-  var forestScene = document.getElementById("forestScene");
+  var forestScroll = document.getElementById("forestScroll");
+  var forestMap = document.getElementById("forestMap");
+  var forestMapImg = document.getElementById("forestMapImg");
+  var willa = document.getElementById("willa");
+  var spots = [];
+  var mapBuilt = false;
   var toast = document.getElementById("toast");
   var brand = document.getElementById("brand");
   var meowAudio = null;
@@ -142,10 +154,6 @@
     return state.lanterns;
   }
 
-  function showWaiting() {
-    return session.phase === "greeting" || session.phase === "replying";
-  }
-
   function delay(ms) {
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
   }
@@ -180,23 +188,6 @@
         '<path d="M25 46 Q32 40 39 46" fill="none" stroke="#3d4e62" stroke-width="2.2" stroke-linecap="round"/></svg>'
     };
     return faces[id] || faces.calm;
-  }
-
-  function lanternSVG(on) {
-    var glass = on ? "#ffe7b0" : "#2c2824";
-    var core = on ? "#fff8dc" : "#16130f";
-    var bar = on ? "#fff1cc" : "#8a7048";
-    return (
-      '<svg viewBox="0 0 64 88" aria-hidden="true">' +
-      '<path d="M32 1.5 v7" stroke="#e7cb90" stroke-width="3" stroke-linecap="round"/>' +
-      '<rect x="22" y="7" width="20" height="7" rx="2" fill="#f3d7a4" stroke="#a67c3a" stroke-width="1.5"/>' +
-      '<path d="M12 17 h40 l7 11 v22 l-11 20 H16 L5 50 V28 z" fill="' + glass + '" stroke="#e0c07a" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M18 28 h28 M16 42 h32 M18 56 h28" stroke="' + bar + '" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>' +
-      '<path d="M32 17 v53" stroke="' + bar + '" stroke-width="1.6" opacity="0.75"/>' +
-      '<circle cx="32" cy="42" r="' + (on ? "8" : "4.2") + '" fill="' + core + '"/>' +
-      '<rect x="22" y="70" width="20" height="6" rx="2" fill="#e6c78a" stroke="#a67c3a" stroke-width="1.2"/>' +
-      "</svg>"
-    );
   }
 
   function buildMoods() {
@@ -263,43 +254,105 @@
     probe.src = url;
   }
 
-  function renderForest() {
-    var shown = shownLanterns();
-    var waiting = showWaiting();
-    var litIcons = Math.min(shown, waiting ? MAX_LANTERNS - 1 : MAX_LANTERNS);
-    if (shown === 0 && !waiting) litIcons = 0;
-    var html =
-      '<span class="ftree f1"></span><span class="ftree f2"></span><span class="ftree f3"></span>';
-    for (var i = 0; i < litIcons; i++) html += lanternMarkup(true, false);
-    if (waiting) html += lanternMarkup(false, true);
-    forestScene.innerHTML = html;
-    forestCount.textContent = ui().litCount.replace("{n}", String(shown));
-    if (session.phase === "lit") {
-      var ons = forestScene.querySelectorAll(".lantern.on");
-      if (ons.length) ons[ons.length - 1].classList.add("just-on");
-    }
-    var imgs = forestScene.querySelectorAll("img");
-    for (var j = 0; j < imgs.length; j++) {
-      if (!imgs[j].getAttribute("src")) watchArt(imgs[j]);
+  function buildMap() {
+    if (mapBuilt || !spots.length) return;
+    spots.forEach(function (spot, index) {
+      var el = document.createElement("span");
+      el.className = "lantern off";
+      el.dataset.i = String(index);
+      var left = (spot.x - POST_X * LANTERN_W) * 100;
+      var top = (spot.y - POST_Y * (LANTERN_W / 3)) * 100;
+      el.style.left = left + "%";
+      el.style.top = top + "%";
+      var img = document.createElement("img");
+      img.alt = "";
+      img.src = DATA.art.lanternOff;
+      var halo = document.createElement("span");
+      halo.className = "halo";
+      halo.style.animationDelay = (index * 0.17) + "s";
+      el.appendChild(img);
+      el.appendChild(halo);
+      forestMap.appendChild(el);
+    });
+    mapBuilt = true;
+  }
+
+  function lanternEl(index) {
+    if (!forestMap || index < 0) return null;
+    return forestMap.querySelector('.lantern[data-i="' + index + '"]');
+  }
+
+  function updateLanterns(shown) {
+    if (!mapBuilt) return;
+    var lit = Math.max(0, Math.min(shown, spots.length));
+    var nodes = forestMap.querySelectorAll(".lantern");
+    for (var i = 0; i < nodes.length; i++) {
+      var on = i < lit;
+      nodes[i].classList.toggle("on", on);
+      nodes[i].classList.toggle("off", !on);
+      var img = nodes[i].querySelector("img");
+      var want = on ? DATA.art.lanternOn : DATA.art.lanternOff;
+      if (img.dataset.state !== (on ? "on" : "off")) {
+        img.src = want;
+        img.dataset.state = on ? "on" : "off";
+      }
     }
   }
 
-  function lanternMarkup(on, waiting) {
-    var url = on ? DATA.art.lanternOn : DATA.art.lanternOff;
-    var cls = "lantern " + (on ? "on" : "off") + (waiting ? " wait" : "");
-    var img = "";
-    var fallbackHidden = "";
-    if (artOk[url] !== false) {
-      var imgHidden = artOk[url] === true ? "" : " hidden";
-      fallbackHidden = artOk[url] === true ? " hidden" : "";
-      img = '<img alt="" data-art="' + url + '"' + imgHidden + (artOk[url] === true ? ' src="' + url + '"' : "") + ">";
+  function renderForest() {
+    updateLanterns(shownLanterns());
+    forestCount.textContent = ui().litCount.replace("{n}", String(shownLanterns()));
+  }
+
+  function scrollForestToBottom() {
+    if (!forestScroll) return;
+    requestAnimationFrame(function () {
+      forestScroll.scrollTop = forestScroll.scrollHeight;
+    });
+  }
+
+  function scrollLanternIntoView(el) {
+    return new Promise(function (resolve) {
+      if (!el || !forestScroll) { resolve(); return; }
+      var dest = el.offsetTop - forestScroll.clientHeight * 0.42 + el.offsetHeight * 0.35;
+      var max = forestScroll.scrollHeight - forestScroll.clientHeight;
+      dest = Math.max(0, Math.min(dest, max));
+      var start = forestScroll.scrollTop;
+      if (reduceMotion || Math.abs(dest - start) < 6) {
+        forestScroll.scrollTop = dest;
+        resolve();
+        return;
+      }
+      var t0 = performance.now();
+      var dur = 680;
+      function step(now) {
+        var t = Math.min(1, (now - t0) / dur);
+        var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        forestScroll.scrollTop = start + (dest - start) * e;
+        if (t < 1) requestAnimationFrame(step);
+        else resolve();
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  function revealForest() {
+    if (!forestScroll) return;
+    var rect = forestScroll.getBoundingClientRect();
+    if (rect.top < 12 || rect.bottom > window.innerHeight - 8) {
+      var top = window.scrollY + rect.top - 16;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
     }
-    return (
-      '<span class="' + cls + '">' +
-        img +
-        '<span class="lantern-fallback"' + fallbackHidden + ">" + lanternSVG(on) + "</span>" +
-      "</span>"
-    );
+  }
+
+  function placeWilla(spot) {
+    if (!willa || !spot) return;
+    var hFrac = WILLA_W * (1536 / 1024) / 3;
+    var dir = spot.x < 0.55 ? 1 : -1;
+    var footX = Math.min(0.88, Math.max(0.12, spot.x + dir * 0.16));
+    var footY = Math.min(0.992, spot.y + 0.008);
+    willa.style.left = ((footX - WILLA_FOOT_X * WILLA_W) * 100) + "%";
+    willa.style.top = ((footY - WILLA_FOOT_Y * hFrac) * 100) + "%";
   }
 
   function render() {
@@ -319,6 +372,8 @@
     $("soundOn").hidden = !state.sound;
     $("soundOff").hidden = state.sound;
     forestLabel.textContent = copy.forest;
+    if (forestMapImg) forestMapImg.alt = copy.mapAlt;
+    if (willa) willa.alt = copy.willaAlt;
     lineEl.textContent = currentLine();
     moodsEl.setAttribute("aria-label", copy.moodsAria);
 
@@ -380,6 +435,25 @@
     });
   }
 
+  function lampPoint(el) {
+    var rect = el.getBoundingClientRect();
+    return {
+      left: rect.left + rect.width * 0.6,
+      top: rect.top + rect.height * 0.34,
+      width: 0,
+      height: 0
+    };
+  }
+
+  function sparkOrigin(btn) {
+    var live = btn.getBoundingClientRect();
+    if (live.bottom < 0 || live.top > window.innerHeight) {
+      var fr = forestScroll.getBoundingClientRect();
+      return { left: fr.left + fr.width * 0.5, top: fr.top + 20, width: 0, height: 0 };
+    }
+    return live;
+  }
+
   function chooseMood(mood, btn) {
     if (locked || state.lastCheckIn === todayKey()) return;
     locked = true;
@@ -394,24 +468,37 @@
     save();
     render();
 
-    var fromNow = btn.getBoundingClientRect();
-    var target = forestScene.querySelector(".lantern.wait");
-    var to = target ? target.getBoundingClientRect() : null;
+    var index = state.lanterns - 1;
+    var spot = spots[index];
+    var el = lanternEl(index);
 
-    if (reduceMotion || !to) {
+    if (reduceMotion || !spot || !el) {
       session.phase = "settled";
       render();
+      if (!spot) {
+        var last = lanternEl(spots.length - 1);
+        if (last) last.classList.add("bloom");
+      }
       return;
     }
 
-    delay(480).then(function () {
+    revealForest();
+    scrollLanternIntoView(el).then(function () {
       if (token !== flowToken) return "stop";
-      return fly(fromNow, to);
+      placeWilla(spot);
+      return fly(sparkOrigin(btn), lampPoint(lanternEl(index)));
     }).then(function (flag) {
       if (flag === "stop" || token !== flowToken) return "stop";
       session.phase = "lit";
       render();
-      return delay(1100);
+      var litEl = lanternEl(index);
+      if (litEl) litEl.classList.add("bloom");
+      willa.classList.add("show");
+      return delay(1200);
+    }).then(function (flag) {
+      if (flag === "stop" || token !== flowToken) return "stop";
+      willa.classList.remove("show");
+      return delay(720);
     }).then(function (flag) {
       if (flag === "stop" || token !== flowToken) return;
       session.phase = "settled";
@@ -463,24 +550,32 @@
     toastTimer = setTimeout(function () { toast.hidden = true; }, 2400);
   }
 
+  function seedDemo() {
+    state.lanterns = DEMO_LIT;
+    state.lastCheckIn = null;
+    state.history = [];
+  }
+
   function resetDemo() {
     flowToken += 1;
     locked = false;
-    state.lanterns = 0;
-    state.lastCheckIn = null;
-    state.history = [];
+    seedDemo();
     session = freshSession();
     coalBtn.classList.remove("is-squint", "is-flick", "is-hop");
     bubble.classList.remove("show");
+    if (willa) willa.classList.remove("show");
+    var blooms = forestMap ? forestMap.querySelectorAll(".lantern.bloom") : [];
+    for (var i = 0; i < blooms.length; i++) blooms[i].classList.remove("bloom");
     save();
     render();
+    scrollForestToBottom();
     showToast(ui().resetToast);
   }
 
   function bind() {
     moodsEl.addEventListener("click", function (event) {
       var btn = event.target.closest(".mood");
-      if (!btn || btn.disabled) return;
+      if (!btn || btn.disabled || !mapBuilt) return;
       chooseMood(moodById(btn.getAttribute("data-mood")), btn);
     });
 
@@ -527,9 +622,7 @@
   var params = new URLSearchParams(location.search);
   var demo = params.get("demo") === "1";
   if (demo) {
-    state.lanterns = 0;
-    state.lastCheckIn = null;
-    state.history = [];
+    seedDemo();
     save();
     session = freshSession();
     locked = false;
@@ -538,5 +631,17 @@
   buildMoods();
   bind();
   render();
-  if (demo) showToast(ui().resetToast);
+
+  fetch(DATA.art.spots)
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      spots = (data.spots || []).slice().sort(function (a, b) { return a.n - b.n; });
+      buildMap();
+      render();
+      scrollForestToBottom();
+      if (demo) showToast(ui().resetToast);
+    })
+    .catch(function () {
+      if (demo) showToast(ui().resetToast);
+    });
 })();
