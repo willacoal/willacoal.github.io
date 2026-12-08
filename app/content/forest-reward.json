@@ -1,0 +1,62 @@
+{
+  "draft": true,
+  "draftNote": "草稿。依会改这封信。只改 letter 里的中文和英文，保存后刷新。draftMark 那一行也可以删掉。",
+  "illustration": "assets/rewards/forest-illustration.jpg",
+  "leaf": "assets/rewards/golden-leaf.png",
+  "letter": {
+    "zh": {
+      "greeting": "亲爱的你：",
+      "paragraphs": [
+        "你走到大树下面了。",
+        "三十二盏灯，一盏一盏，都是你点的。我跟着那些光，从小屋走到这里。有的日子路很短，有的日子有一点远。你没有把灯放下。",
+        "树在发光。不是因为它要你做什么，只是因为你来了。",
+        "如果你愿意，把一个小小的愿望放在叶子上。我帮你收着。不着急，也不必很大。",
+        "今晚的光，够用了。"
+      ],
+      "sign": "Coal"
+    },
+    "en": {
+      "greeting": "Dear you,",
+      "paragraphs": [
+        "You made it under the great tree.",
+        "Thirty-two lanterns, one by one, and you lit them. I followed that light from the cottage all the way here. Some days the path was short. Some days it felt a little far. You didn't put the lantern down.",
+        "The tree is glowing. Not because it needs anything from you. Because you arrived.",
+        "If you like, set a small wish on the leaf. I'll keep it. No hurry, and it doesn't have to be big.",
+        "Tonight's light is enough."
+      ],
+      "sign": "Coal"
+    }
+  },
+  "ui": {
+    "zh": {
+      "draftMark": "草稿 · 等依改写",
+      "step": "礼物 {n} / 3",
+      "nextLetter": "读完了",
+      "limited": "限定 · Limited",
+      "saveHint": "长按图片，可以保存",
+      "save": "保存",
+      "nextArt": "下一份",
+      "wishPrompt": "把一个小小的愿望，写在叶子上",
+      "wishPlaceholder": "一个小小的愿望…",
+      "keep": "收下这片叶子",
+      "done": "好",
+      "badge": "看森林的礼物",
+      "artAlt": "限定插画，等依换成自己的画"
+    },
+    "en": {
+      "draftMark": "Draft — Yi will rewrite this",
+      "step": "Gift {n} / 3",
+      "nextLetter": "I've read it",
+      "limited": "限定 · Limited",
+      "saveHint": "Long-press the picture to save it",
+      "save": "Save",
+      "nextArt": "Next",
+      "wishPrompt": "Write a small wish on the leaf",
+      "wishPlaceholder": "A small wish…",
+      "keep": "Keep this leaf",
+      "done": "Done",
+      "badge": "See the forest gift",
+      "artAlt": "Limited illustration, waiting for Yi's art"
+    }
+  }
+}

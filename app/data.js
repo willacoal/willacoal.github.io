@@ -28,6 +28,7 @@ window.WC_DATA = {
     forestMap: "assets/map/forest-map.jpg",
     spots: "assets/map/lantern-spots.json",
     willa: "assets/characters/willa-lantern.png",
+    reward: "content/forest-reward.json",
     meow: "assets/sfx/meow.wav"
   },
 
@@ -47,6 +48,7 @@ window.WC_DATA = {
       mute: "关闭喵声",
       todayMood: "今天 · {mood}",
       resetToast: "已重置。先亮了四盏灯，今天还可以再点一盏。",
+      resetToastFull: "已停在第 31 盏。再点亮今天这一盏，就能看到树。",
       mapAlt: "夜里的森林小路，从小屋通向发光的大树",
       willaAlt: "Willa 提着灯，走在小路上"
     },
@@ -65,6 +67,7 @@ window.WC_DATA = {
       mute: "Mute meow",
       todayMood: "Today · {mood}",
       resetToast: "Reset. Four lanterns are lit, and you can still light today's.",
+      resetToastFull: "Stopped at 31 lanterns. Light today's to see the tree.",
       mapAlt: "A night forest path from the cottage up to the glowing tree",
       willaAlt: "Willa walking the path with her lantern"
     }

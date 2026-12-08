@@ -39,6 +39,8 @@
 | `assets/map/lantern-on.png` | 已经点亮的灯 |
 | `assets/map/lantern-spots.json` | 32 个灯的位置，从下往上就是点亮的顺序。一般不用改 |
 | `assets/characters/willa-lantern.png` | Willa 提着灯走在路上。点亮今天这一盏时，她会出现一下 |
+| `assets/rewards/forest-illustration.jpg` | 点亮第 32 盏之后的限定插画。建议竖图，大约 1080×1440 |
+| `assets/rewards/golden-leaf.png` | 金色许愿叶，透明背景，大约 256×256。徽章也会用这张 |
 
 小猫、灯和 Willa 最好是透明背景的 PNG。心情小图是方形小图。地图用现成的 `forest-map.jpg` 就好。
 
@@ -50,7 +52,13 @@
 
 打开页面时，地图停在最下面的小屋。往上滑，就是往森林深处走。
 
-地图上一共 32 盏灯。点满之后，数字还会继续加，但地图就保持全部点亮。
+地图上一共 32 盏灯。点亮最后一盏（大树旁边）时，树会更亮，然后送上一封信、一张限定插画，和一片可以写下愿望的叶子。这个礼物只会给一次。之后数字还会继续加，地图就保持全部点亮，树也还亮着。
+
+## 改最后的礼物
+
+信在 `content/forest-reward.json`。`letter` 下面有中文和英文，改引号里的字就好。文件顶上写着这是草稿。`draftMark` 是信纸上那一行「草稿」，依改完信之后可以把它改成空的。
+
+插画换成 `assets/rewards/forest-illustration.jpg`（竖图，大约 1080×1440）。叶子换成 `assets/rewards/golden-leaf.png`（透明背景，大约 256×256）。名字不要改。放好后刷新。
 
 灯的数量、上次点灯的日期、心情记录，都只留在这台手机的浏览器里。没有账号，也不会上传。
 
@@ -59,4 +67,6 @@
 - 在标题 **Willa & Coal** 上按住大约一秒。
 - 或者打开 `https://willacoal.github.io/app/?demo=1`。
 
-这两种都会回到「已经亮了四盏灯，今天还可以再点一盏」，方便看点灯的效果。地址里带着 `demo=1` 时，每次刷新都会回到这四盏。看完把 `?demo=1` 删掉，之后的记录就会留下来。
+长按标题，或者打开 `https://willacoal.github.io/app/?demo=1`，都会回到「已经亮了四盏灯，今天还可以再点一盏」。地址里带着 `demo=1` 时，每次刷新都会回到这四盏。
+
+要看点亮最后一盏的礼物，打开 `https://willacoal.github.io/app/?demo=full`。它会停在 31 盏，今天再点一盏就是第 32 盏。这两种演示都会清掉已经收下的礼物，方便再看一遍。看完把地址后面的 `?demo=…` 删掉，之后的记录就会留下来。
