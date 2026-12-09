@@ -2,7 +2,7 @@
 
 这是首页上的一张小卡片：Coal 跟你打招呼、听你的心情，并在森林里点亮一盏灯。打开 https://willacoal.github.io/app/ 就能用。不需要安装软件，也不用打包。
 
-上面的小横幅还是占位。真正的夜森林在下面的 **我的森林** 里。
+最上面的横幅是 `assets/home-header.webp`（打不开时用旁边的 `home-header.jpg`）。画的左边是留白，标题就放在那里。Willa 和 Coal 在右边。真正的夜森林在下面的 **我的森林** 里。
 
 ## 改 Coal 说的话
 
@@ -66,6 +66,49 @@ Coal 的五种心情在 `content/coal-moods.json`。每种三句中文、三句�
 - `assets/rewards/golden-leaf.png`：透明 PNG，512×512
 
 名字不要改。
+
+## 加 2027 日历
+
+首页英雄图和陪伴卡片之间，有一张「2027 日历 · 送给你的礼物」。点进去是 `calendar.html`。文字在 `content/calendar.json`。
+
+全年有两张画，都在 `assets/calendar/`：
+
+| 文件 | 用途 |
+| --- | --- |
+| `willa-coal-calendar-2027.jpg` | 手机竖图，1500×2666。下载的文件 |
+| `calendar-2027-preview.jpg` | 手机预览，宽 720 |
+| `willa-coal-calendar-2027-desktop.jpg` | 电脑横图，1500×1000。下载的文件 |
+| `calendar-2027-desktop-preview.jpg` | 电脑预览，960×640 |
+
+窄屏幕先显示手机那张，宽屏幕（大约 900 像素以上）先显示电脑那张。页面上可以切换。点预览会打开大图；按钮「Download · 免费下载」下载当前选中的那张。
+
+以后每个月可以再加一页，带一句说明。打开 `content/calendar.json`，在 `months` 里加一项。月份用 `2027-01` 这种写法。页面会按月份从新到旧排。一个月可以只有手机、只有电脑，或两张都有。
+
+```json
+{
+  "month": "2027-01",
+  "note": { "zh": "这一月想说的话。", "en": "A note for this month." },
+  "phone": {
+    "image": "assets/calendar/calendar-2027-01.jpg",
+    "preview": "assets/calendar/calendar-2027-01-preview.jpg",
+    "filename": "calendar-2027-01.jpg"
+  },
+  "desktop": {
+    "image": "assets/calendar/calendar-2027-01-desktop.jpg",
+    "preview": "assets/calendar/calendar-2027-01-desktop-preview.jpg",
+    "filename": "calendar-2027-01-desktop.jpg"
+  }
+}
+```
+
+图画尺寸：
+
+- 手机大图 `calendar-2027-01.jpg`：1500×2666，或 1080×1920
+- 手机预览 `calendar-2027-01-preview.jpg`：宽 720
+- 电脑大图 `calendar-2027-01-desktop.jpg`：1500×1000
+- 电脑预览 `calendar-2027-01-desktop-preview.jpg`：960×640
+
+`note` 可以不写。只放手机或只放电脑时，把另一边整段删掉。改完保存，刷新。
 
 灯的数量、上次点灯的日期、心情记录，都只留在这台手机的浏览器里。没有账号，也不会上传。
 

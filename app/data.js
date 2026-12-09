@@ -51,7 +51,8 @@ window.WC_DATA = {
       resetToast: "已重置。先亮了四盏灯，今天还可以再点一盏。",
       resetToastFull: "已停在第 31 盏。再点亮今天这一盏，就能看到树。",
       mapAlt: "夜里的森林小路，从小屋通向发光的大树",
-      willaAlt: "Willa 提着灯，走在小路上"
+      willaAlt: "Willa 提着灯，走在小路上",
+      calendar: "2027 日历 · 送给你的礼物"
     },
     en: {
       tagline: "Every story begins with a little light.",
@@ -70,7 +71,8 @@ window.WC_DATA = {
       resetToast: "Reset. Four lanterns are lit, and you can still light today's.",
       resetToastFull: "Stopped at 31 lanterns. Light today's to see the tree.",
       mapAlt: "A night forest path from the cottage up to the glowing tree",
-      willaAlt: "Willa walking the path with her lantern"
+      willaAlt: "Willa walking the path with her lantern",
+      calendar: "2027 Calendar · A Gift for You"
     }
   },
 
