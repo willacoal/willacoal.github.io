@@ -1,0 +1,101 @@
+{
+  "draft": true,
+  "draftNote": "草稿。依会改 Coal 的五句心情。只改 lines 里的中文和英文，五种心情各三句，顺序要对应。保存后刷新。",
+  "moods": [
+    {
+      "id": "happy",
+      "color": "#D4573F",
+      "motion": "bounce",
+      "image": "assets/characters/coal-happy.png",
+      "label": { "zh": "开心", "en": "Happy" },
+      "lines": {
+        "zh": [
+          "你笑的时候，我的尾巴先跳起来。",
+          "今天的光暖暖的。我也是。",
+          "开心就大声一点吧。我陪着。"
+        ],
+        "en": [
+          "When you smile, my tail jumps first.",
+          "Today's light is warm. So am I.",
+          "Be glad out loud. I'm right here."
+        ]
+      }
+    },
+    {
+      "id": "hello",
+      "color": "#E6C27A",
+      "motion": "wave",
+      "image": "assets/characters/coal-hello.png",
+      "label": { "zh": "打招呼", "en": "Hello" },
+      "lines": {
+        "zh": [
+          "你来了。我挥一下爪子。",
+          "欢迎回来。灯还在原来的地方。",
+          "先打个招呼。别的可以慢慢来。"
+        ],
+        "en": [
+          "You're here. One paw, waving.",
+          "Welcome back. The lantern is where you left it.",
+          "Say hello first. The rest can be slow."
+        ]
+      }
+    },
+    {
+      "id": "comfort",
+      "color": "#9DB58C",
+      "motion": "sway",
+      "image": "assets/characters/coal-comfort.png",
+      "label": { "zh": "安慰", "en": "Comfort" },
+      "lines": {
+        "zh": [
+          "过来一点。我的爪子轻轻的。",
+          "不用解释。靠着就好。",
+          "我在。这句话今天够用了。"
+        ],
+        "en": [
+          "Come a little closer. My paw is gentle.",
+          "You don't have to explain. Just lean.",
+          "I'm here. That is enough for today."
+        ]
+      }
+    },
+    {
+      "id": "sleep",
+      "color": "#8FA8C8",
+      "motion": "breathe",
+      "image": "assets/characters/coal-sleep.png",
+      "label": { "zh": "睡觉", "en": "Sleep" },
+      "lines": {
+        "zh": [
+          "眼睛可以闭上。我守着。",
+          "呼吸慢慢的。灯也调暗一点。",
+          "困了就睡。故事明天还在。"
+        ],
+        "en": [
+          "You can close your eyes. I'll keep watch.",
+          "Breathe slowly. The lantern can be dimmer too.",
+          "Sleep if you're sleepy. The story will wait."
+        ]
+      }
+    },
+    {
+      "id": "curious",
+      "color": "#C4A6D4",
+      "motion": "tilt",
+      "image": "assets/characters/coal-curious.png",
+      "label": { "zh": "好奇", "en": "Curious" },
+      "lines": {
+        "zh": [
+          "那边是什么？我们去看看。",
+          "我仰起头。世界比昨天大一点。",
+          "好奇也是一种光。跟着它走。"
+        ],
+        "en": [
+          "What's over there? Let's go look.",
+          "I lift my head. The world is a little bigger than yesterday.",
+          "Curiosity is a kind of light. Follow it."
+        ]
+      }
+    }
+  ]
+}

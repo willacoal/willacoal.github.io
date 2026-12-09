@@ -24,16 +24,11 @@
 
 | 文件 | 什么时候出现 |
 | --- | --- |
-| `assets/coal/coal-hello.png` | 平常坐着。下午好，夜里还没点灯 |
-| `assets/coal/coal-curious.png` | 早晨问候、心情「开心」，白天点亮后玩耍 |
-| `assets/coal/coal-happy.png` | 心情「很开心」 |
-| `assets/coal/coal-comfort.png` | 心情「难过」 |
-| `assets/coal/coal-sleep.png` | 心情「累了」；夜里点亮灯之后睡觉 |
-| `assets/mood/mood-1.png` | 很开心 |
-| `assets/mood/mood-2.png` | 开心 |
-| `assets/mood/mood-3.png` | 平静 |
-| `assets/mood/mood-4.png` | 累了 |
-| `assets/mood/mood-5.png` | 难过 |
+| `assets/characters/coal-happy.png` | 开心。坐着笑，红围巾 |
+| `assets/characters/coal-hello.png` | 打招呼。挥爪子，金色围巾 |
+| `assets/characters/coal-comfort.png` | 安慰。抬起爪子，绿色围巾 |
+| `assets/characters/coal-sleep.png` | 睡觉。横着蜷着，蓝色围巾。比另外四张更宽 |
+| `assets/characters/coal-curious.png` | 好奇。仰头，紫色围巾 |
 | `assets/map/forest-map.jpg` | 我的森林整张地图（1080×3240）。下面是小屋，往上是小路、桥，顶上是月亮和大树 |
 | `assets/map/lantern-off.png` | 还没点亮的灯（透明背景，256×256，和亮着的那张对齐） |
 | `assets/map/lantern-on.png` | 已经点亮的灯 |
@@ -45,19 +40,21 @@
 | `assets/rewards/gift-letter.png` | 礼物页上的信封。透明背景 PNG，建议 512×512 |
 | `assets/rewards/golden-leaf.png` | 金色许愿叶（带丝带和星星）。透明背景 PNG，建议 512×512。小徽章也用这张 |
 
-小猫、灯和 Willa 最好是透明背景的 PNG。心情小图是方形小图。地图用现成的 `forest-map.jpg` 就好。
+小猫、灯和 Willa 最好是透明背景的 PNG。地图用现成的 `forest-map.jpg` 就好。
 
 喵声是 `assets/sfx/meow.wav`，可以换成你自己的短声音。卡片右上角的喇叭默认是关的。
 
 ## 一天一盏灯
 
-选一个心情之后，一张小光会飞进森林，地图滚到下一盏灯，Willa 站到旁边，这盏灯亮起来，然后她再轻轻走开。同一天不能再点第二盏。过了当地时间的午夜，可以再点。
+选一个心情之后，一张小光会飞进森林，地图滚到下一盏灯，Willa 站到旁边，这盏灯亮起来，然后她再轻轻走开。同一天不能再点第二盏。过了当地时间的午夜，可以再点。点亮之后，五个心情按钮还在，再点只换 Coal 的样子和那句话，不再点灯。上次选的心情会记着。
 
 打开页面时，地图停在最下面的小屋。往上滑，就是往森林深处走。
 
 地图上一共 32 盏灯。点亮最后一盏（大树旁边）时，树会更亮，先出现一幅「树下的 Willa 和 Coal」，再打开礼物页：信封、限定插画、许愿叶。三样都看过之后才能关掉。这个礼物只会给一次。之后数字还会继续加，地图就保持全部点亮，树也还亮着。点标题或森林旁边的小叶子，可以再打开礼物页。
 
 ## 改最后的礼物
+
+Coal 的五种心情在 `content/coal-moods.json`。每种三句中文、三句英文，改引号里的字就好。文件顶上写着这是草稿。图画是 `assets/characters/coal-happy.png`、`coal-hello.png`、`coal-comfort.png`、`coal-sleep.png`、`coal-curious.png`。
 
 信在 `content/forest-reward.json`。`letter` 下面有中文和英文，改引号里的字就好。文件顶上写着这是草稿。`draftMark` 是信纸上那一行「草稿」，依改完信之后可以把它改成空的。礼物页上的标题和说明也在这个文件的 `screen` 里。
 

@@ -29,6 +29,7 @@ window.WC_DATA = {
     spots: "assets/map/lantern-spots.json",
     willa: "assets/characters/willa-lantern.png",
     reward: "content/forest-reward.json",
+    coalMoods: "content/coal-moods.json",
     meow: "assets/sfx/meow.wav"
   },
 

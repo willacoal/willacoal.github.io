@@ -284,9 +284,67 @@ button:focus-visible {
   margin: 0 auto;
 }
 
-.coal-photo { object-fit: contain; }
-.kitten[hidden],
-.coal-photo[hidden] { display: none; }
+.coal-photos {
+  position: relative;
+  display: block;
+  width: 220px;
+  height: 200px;
+  margin: 0 auto;
+}
+.coal-photos::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 6px;
+  height: 72%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--coal-glow, transparent), transparent 68%);
+  pointer-events: none;
+}
+.coal-photos .coal-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.coal-photos .coal-photo.is-front { opacity: 1; }
+.coal-photos.is-bounce { animation: mood-bounce 0.72s cubic-bezier(0.2, 1.45, 0.4, 1); }
+.coal-photos.is-wave { animation: mood-wave 0.9s ease; }
+.coal-photos.is-sway { animation: mood-sway 1.5s ease-in-out; }
+.coal-photos.is-breathe { animation: mood-breathe 3.4s ease-in-out infinite; transform-origin: center bottom; }
+.coal-photos.is-tilt { animation: mood-tilt 0.95s ease; }
+@keyframes mood-bounce {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-16px); }
+  62% { transform: translateY(0); }
+  80% { transform: translateY(-6px); }
+}
+@keyframes mood-wave {
+  0%, 100% { transform: rotate(0deg); }
+  28% { transform: rotate(-8deg); }
+  55% { transform: rotate(7deg); }
+  78% { transform: rotate(-3deg); }
+}
+@keyframes mood-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes mood-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04, 0.97); }
+}
+@keyframes mood-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(-11deg); }
+  75% { transform: rotate(-6deg); }
+}
+.kitten[hidden] { display: none !important; }
 
 .coal-visual::after {
   content: "";
@@ -414,12 +472,17 @@ button:focus-visible {
   margin: 0 0 14px;
 }
 
-.card.is-settled .moods { display: none; }
+.card { transition: box-shadow 0.45s ease; }
+.card[data-coal-mood="happy"] { --coal-glow: rgba(212, 87, 63, 0.34); box-shadow: 0 18px 48px rgba(212, 87, 63, 0.22); }
+.card[data-coal-mood="hello"] { --coal-glow: rgba(230, 194, 122, 0.55); box-shadow: 0 18px 48px rgba(230, 194, 122, 0.32); }
+.card[data-coal-mood="comfort"] { --coal-glow: rgba(157, 181, 140, 0.5); box-shadow: 0 18px 48px rgba(157, 181, 140, 0.32); }
+.card[data-coal-mood="sleep"] { --coal-glow: rgba(143, 168, 200, 0.5); box-shadow: 0 18px 48px rgba(143, 168, 200, 0.32); }
+.card[data-coal-mood="curious"] { --coal-glow: rgba(196, 166, 212, 0.5); box-shadow: 0 18px 48px rgba(196, 166, 212, 0.32); }
 
 .mood {
   appearance: none;
-  border: 1.5px solid transparent;
-  background: #f6f0e6;
+  border: 1.5px solid color-mix(in srgb, var(--mood, #e6d3b4) 62%, transparent);
+  background: color-mix(in srgb, var(--mood, #e6d3b4) 34%, #fffaf3);
   border-radius: 14px;
   padding: 6px 2px 7px;
   display: flex;
@@ -427,15 +490,15 @@ button:focus-visible {
   align-items: center;
   gap: 4px;
   cursor: pointer;
-  color: var(--brown);
+  color: #3e2e24;
 }
 
 .mood:active { transform: scale(0.97); }
 
 .mood[aria-pressed="true"] {
-  border-color: var(--forest);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(42, 70, 54, 0.08);
+  border-color: transparent;
+  background: var(--mood, #e6d3b4);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mood, #e6d3b4) 35%, transparent);
 }
 
 .card.is-replying .mood:not([aria-pressed="true"]),
@@ -453,6 +516,8 @@ button:focus-visible {
   width: 36px;
   height: 36px;
   display: block;
+  object-fit: contain;
+  object-position: center bottom;
 }
 
 .mood-art img[hidden],

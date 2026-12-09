@@ -49,6 +49,8 @@
   var rewardCopy = null;
   var rewardStep = "letter";
   var viewingWallpaper = "";
+  var coalMoods = [];
+  var coalFront = 0;
   var toast = document.getElementById("toast");
   var brand = document.getElementById("brand");
   var meowAudio = null;
@@ -56,7 +58,7 @@
   function $(id) { return document.getElementById(id); }
 
   function defaultState() {
-    return { lanterns: 0, lastCheckIn: null, history: [], lang: "zh", sound: false, reward: null };
+    return { lanterns: 0, lastCheckIn: null, history: [], lang: "zh", sound: false, reward: null, coalMood: null };
   }
 
   function load() {
@@ -76,6 +78,9 @@
         : [];
       base.lang = raw.lang === "en" ? "en" : "zh";
       base.sound = raw.sound === true;
+      if (raw.coalMood === "happy" || raw.coalMood === "hello" || raw.coalMood === "comfort" || raw.coalMood === "sleep" || raw.coalMood === "curious") {
+        base.coalMood = raw.coalMood;
+      }
       if (raw.reward && raw.reward.granted) {
         var seen = raw.reward.seen || {};
         base.reward = {
@@ -120,10 +125,14 @@
   function ui() { return DATA.ui[state.lang]; }
 
   function moodById(id) {
-    for (var i = 0; i < DATA.moods.length; i++) {
-      if (DATA.moods[i].id === id) return DATA.moods[i];
+    for (var i = 0; i < coalMoods.length; i++) {
+      if (coalMoods[i].id === id) return coalMoods[i];
     }
-    return DATA.moods[0];
+    return coalMoods[0] || { id: id || "hello", label: { zh: "", en: "" }, lines: { zh: [""], en: [""] }, image: "", motion: "sway", color: "#E6C27A" };
+  }
+
+  function activeMoodId() {
+    return state.coalMood || "hello";
   }
 
   function pickIndex(len, salt) {
@@ -137,24 +146,24 @@
   }
 
   function currentPose() {
-    if (session.phase === "replying" || session.phase === "lit") {
-      return moodById(session.moodId).pose;
-    }
-    if (session.phase === "settled") {
-      return periodOf() === "night" ? "sleep" : "curious";
-    }
-    return periodOf() === "morning" ? "curious" : "hello";
+    return activeMoodId();
   }
 
   function currentLine() {
     var lang = state.lang;
+    if (state.coalMood) {
+      var mood = moodById(state.coalMood);
+      var lines = (mood.lines && mood.lines[lang]) || [""];
+      var idx = session.replyIndex || 0;
+      return lines[idx % lines.length];
+    }
     if (session.phase === "greeting") {
       var hello = DATA.greetings[periodOf()][lang];
       return hello[pickIndex(hello.length, periodOf())];
     }
     if (session.phase === "replying" || session.phase === "lit") {
       var mood = moodById(session.moodId);
-      var replies = mood.replies[lang];
+      var replies = (mood.lines && mood.lines[lang]) || [""];
       return replies[session.replyIndex % replies.length];
     }
     var rest = DATA.already[lang];
@@ -203,20 +212,16 @@
   }
 
   function buildMoods() {
+    if (!coalMoods.length) return;
     var html = "";
-    DATA.moods.forEach(function (mood, index) {
+    coalMoods.forEach(function (mood) {
       html +=
-        '<button type="button" class="mood" data-mood="' + mood.id + '" aria-pressed="false">' +
-          '<span class="mood-art">' +
-            '<img alt="" hidden data-art="' + mood.art + '">' +
-            faceSVG(mood.id) +
-          "</span>" +
+        '<button type="button" class="mood" data-mood="' + mood.id + '" aria-pressed="false" style="--mood:' + mood.color + '">' +
+          '<span class="mood-art"><img alt="" src="' + mood.image + '"></span>' +
           '<span class="mood-label"></span>' +
         "</button>";
     });
     moodsEl.innerHTML = html;
-    var imgs = moodsEl.querySelectorAll("img");
-    for (var i = 0; i < imgs.length; i++) watchArt(imgs[i]);
   }
 
   function watchArt(img) {
@@ -241,29 +246,52 @@
     img.src = url;
   }
 
-  function paintCoal(pose) {
-    coalSvg.setAttribute("data-pose", pose);
-    var url = DATA.art.coal[pose];
-    if (artOk[url] === true) {
-      coalImg.src = url;
-      coalImg.hidden = false;
-      coalSvg.hidden = true;
+  function paintCoal(moodId) {
+    var mood = moodById(moodId);
+    var url = mood && mood.image;
+    if (!url) return;
+    var imgs = [$("coalImg"), $("coalImgB")];
+    var front = imgs[coalFront];
+    var back = imgs[1 - coalFront];
+    if (front.getAttribute("src") === url && front.classList.contains("is-front")) {
+      coalSvg.setAttribute("hidden", "");
+      coalSvg.style.display = "none";
       return;
     }
-    coalImg.hidden = true;
-    coalSvg.hidden = false;
-    if (artOk[url] === false || artOk[url] === "pending") return;
-    artOk[url] = "pending";
-    var probe = new Image();
-    probe.onload = function () {
-      artOk[url] = true;
-      if (DATA.art.coal[coalSvg.getAttribute("data-pose")] !== url) return;
-      coalImg.src = url;
-      coalImg.hidden = false;
-      coalSvg.hidden = true;
-    };
-    probe.onerror = function () { artOk[url] = false; };
-    probe.src = url;
+    function show() {
+      back.classList.add("is-front");
+      front.classList.remove("is-front");
+      coalFront = 1 - coalFront;
+      coalSvg.setAttribute("hidden", "");
+      coalSvg.style.display = "none";
+    }
+    if (back.getAttribute("src") !== url) {
+      back.onload = function () { back.onload = null; show(); };
+      back.onerror = function () { back.onerror = null; };
+      back.src = url;
+    } else {
+      show();
+    }
+  }
+
+  function playMoodMotion(motion) {
+    var el = $("coalPhotos");
+    if (!el) return;
+    if (motion === "breathe" && el.classList.contains("is-breathe")) return;
+    ["is-bounce", "is-wave", "is-sway", "is-breathe", "is-tilt"].forEach(function (name) {
+      el.classList.remove(name);
+    });
+    void el.offsetWidth;
+    var cls = { bounce: "is-bounce", wave: "is-wave", sway: "is-sway", breathe: "is-breathe", tilt: "is-tilt" }[motion];
+    if (!cls) return;
+    el.classList.add(cls);
+    if (motion === "breathe") return;
+    function done(event) {
+      if (event.target !== el) return;
+      el.removeEventListener("animationend", done);
+      el.classList.remove(cls);
+    }
+    el.addEventListener("animationend", done);
   }
 
   function buildMap() {
@@ -399,21 +427,22 @@
     moodsEl.setAttribute("aria-label", copy.moodsAria);
 
     card.className = "card is-" + session.phase;
+    card.dataset.coalMood = state.coalMood || "";
     if (session.phase === "settled") {
       card.classList.add(periodOf() === "night" ? "is-sleeping" : "is-playing");
     }
 
     paintCoal(pose);
+    if (state.coalMood && moodById(state.coalMood).motion === "breathe") playMoodMotion("breathe");
 
     var buttons = moodsEl.querySelectorAll(".mood");
-    var choosing = session.phase === "greeting";
     for (var i = 0; i < buttons.length; i++) {
       var btn = buttons[i];
       var mood = moodById(btn.getAttribute("data-mood"));
-      btn.querySelector(".mood-label").textContent = mood.label[state.lang];
-      var pressed = session.moodId === mood.id && (session.phase === "replying" || session.phase === "lit");
-      btn.setAttribute("aria-pressed", pressed ? "true" : "false");
-      btn.disabled = !choosing;
+      var label = btn.querySelector(".mood-label");
+      if (label && mood.label) label.textContent = mood.label[state.lang] || "";
+      btn.setAttribute("aria-pressed", state.coalMood === mood.id ? "true" : "false");
+      btn.disabled = false;
     }
 
     var today = null;
@@ -476,18 +505,27 @@
   }
 
   function chooseMood(mood, btn) {
-    if (locked || state.lastCheckIn === todayKey()) return;
+    var lines = (mood.lines && mood.lines.zh) || [""];
+    if (session.moodId === mood.id) session.replyIndex = ((session.replyIndex || 0) + 1) % lines.length;
+    else session.replyIndex = Math.floor(Math.random() * lines.length);
+    session.moodId = mood.id;
+    state.coalMood = mood.id;
+    var lighting = !locked && state.lastCheckIn !== todayKey();
+    if (!lighting) {
+      save();
+      render();
+      playMoodMotion(mood.motion);
+      return;
+    }
     locked = true;
     var token = ++flowToken;
-    var n = Math.min(mood.replies.zh.length, mood.replies.en.length);
     session.phase = "replying";
-    session.moodId = mood.id;
-    session.replyIndex = Math.floor(Math.random() * n);
     state.lanterns += 1;
     state.lastCheckIn = todayKey();
     state.history.push({ date: state.lastCheckIn, mood: mood.id });
     save();
     render();
+    playMoodMotion(mood.motion);
 
     var index = state.lanterns - 1;
     var spot = spots[index];
@@ -1002,17 +1040,19 @@
     locked = false;
   }
 
-  buildMoods();
   bind();
   render();
 
   Promise.all([
     fetch(DATA.art.spots).then(function (res) { return res.json(); }),
-    fetch(DATA.art.reward).then(function (res) { return res.json(); })
+    fetch(DATA.art.reward).then(function (res) { return res.json(); }),
+    fetch(DATA.art.coalMoods).then(function (res) { return res.json(); })
   ]).then(function (pair) {
     var data = pair[0];
     rewardCopy = pair[1];
+    coalMoods = (pair[2] && pair[2].moods) || [];
     spots = (data.spots || []).slice().sort(function (a, b) { return a.n - b.n; });
+    buildMoods();
     buildMap();
     render();
     if (demoMode === "full" && spots.length) {
