@@ -16,6 +16,7 @@
   var WILLA_FOOT_Y = 0.978;
 
   var state = load();
+  if (urlLang()) save();
   var session = freshSession();
   var flowToken = 0;
   var locked = session.phase === "settled";
@@ -57,12 +58,28 @@
 
   function $(id) { return document.getElementById(id); }
 
+  function browserLang() {
+    var nav = "";
+    try { nav = String(navigator.language || navigator.userLanguage || "").toLowerCase(); } catch (err) {}
+    return nav.indexOf("zh") === 0 ? "zh" : "en";
+  }
+
+  function urlLang() {
+    try {
+      var q = new URLSearchParams(location.search).get("lang");
+      if (q === "en" || q === "zh") return q;
+    } catch (err) {}
+    return "";
+  }
+
   function defaultState() {
-    return { lanterns: 0, lastCheckIn: null, history: [], lang: "zh", sound: false, reward: null, coalMood: null };
+    return { lanterns: 0, lastCheckIn: null, history: [], lang: browserLang(), sound: false, reward: null, coalMood: null };
   }
 
   function load() {
     var base = defaultState();
+    var forced = urlLang();
+    if (forced) base.lang = forced;
     try {
       var raw = JSON.parse(localStorage.getItem(KEY) || "");
       if (!raw || typeof raw !== "object") return base;
@@ -76,7 +93,9 @@
           return item && typeof item.date === "string" && typeof item.mood === "string";
         })
         : [];
-      base.lang = raw.lang === "en" ? "en" : "zh";
+      if (forced) base.lang = forced;
+      else if (raw.lang === "en" || raw.lang === "zh") base.lang = raw.lang;
+      else base.lang = browserLang();
       base.sound = raw.sound === true;
       if (raw.coalMood === "happy" || raw.coalMood === "hello" || raw.coalMood === "comfort" || raw.coalMood === "sleep" || raw.coalMood === "curious") {
         base.coalMood = raw.coalMood;
