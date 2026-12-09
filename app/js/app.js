@@ -423,6 +423,8 @@
     document.title = DATA.title;
     titleText.textContent = DATA.title;
     tagline.textContent = copy.tagline;
+    if ($("calTileTitle")) $("calTileTitle").textContent = copy.calendar;
+    if ($("calTile")) $("calTile").setAttribute("aria-label", copy.calendar);
     cardTitle.textContent = DATA.cardName;
     langBtn.textContent = copy.langToggle;
     langBtn.setAttribute("aria-label", copy.langToggleAria);

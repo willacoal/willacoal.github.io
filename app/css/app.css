@@ -1266,3 +1266,191 @@ body.reward-open { overflow: hidden; }
   .wish-leaf.falling,
   .wish-leaf.landed { opacity: 1; transform: none; }
 }
+
+.cal-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 16px 14px;
+  padding: 10px 14px 10px 10px;
+  background: var(--card);
+  border: 1px solid rgba(90, 64, 40, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(70, 48, 28, 0.07);
+  text-decoration: none;
+  color: inherit;
+}
+.cal-mark {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #f8edd2, #e7c27a);
+  box-shadow: inset 0 0 0 1px rgba(138, 90, 34, 0.18);
+}
+.cal-mark svg { width: 30px; height: 30px; display: block; }
+.cal-tile-copy { min-width: 0; }
+.cal-tile-title {
+  display: block;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--forest);
+}
+.cal-tile-tag {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f8ecd4;
+  color: #8a5a22;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.cal-page { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+.cal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 0;
+}
+.cal-back {
+  color: var(--forest);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+.cal-year, .cal-month {
+  margin: 16px 16px 0;
+  padding: 16px 14px 18px;
+  background: var(--card);
+  border: 1px solid rgba(90, 64, 40, 0.08);
+  border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(70, 48, 28, 0.08);
+}
+.cal-kicker {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8a5a22;
+}
+.cal-year h1, .cal-month h2 {
+  margin: 8px 0 0;
+  text-align: center;
+  font-family: var(--serif);
+  font-weight: 600;
+  color: var(--forest);
+  line-height: 1.3;
+}
+.cal-year h1 { font-size: 22px; }
+.cal-month h2 { font-size: 18px; }
+.cal-line, .cal-note {
+  margin: 8px 8px 0;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cal-shot {
+  display: block;
+  width: min(100%, 280px);
+  margin: 14px auto 0;
+}
+.cal-shot.is-desktop { width: 100%; }
+.cal-variants {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.cal-variant {
+  appearance: none;
+  border: 1px solid rgba(138, 90, 34, 0.35);
+  background: transparent;
+  color: var(--forest);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cal-variant[aria-pressed="true"] {
+  background: #f3d792;
+  border-color: transparent;
+  color: #3a2a12;
+}
+@media (min-width: 900px) {
+  .cal-page { width: min(100%, 980px); }
+  .cal-year, .cal-month { margin-left: auto; margin-right: auto; max-width: 920px; }
+}
+.cal-shot img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(50, 30, 10, 0.18);
+}
+.cal-hint {
+  margin: 10px 8px 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.cal-download {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px 16px;
+  border-radius: 999px;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 16px;
+  color: #3a2a12;
+  background: linear-gradient(180deg, #f3d792, #d7a44a);
+  box-shadow: 0 8px 18px rgba(160, 110, 30, 0.22);
+}
+.cal-months-title {
+  margin: 22px 22px 0;
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--forest);
+}
+.cal-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: auto;
+  background: rgba(16, 20, 32, 0.94);
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+}
+.cal-viewer[hidden] { display: none; }
+.cal-viewer-close {
+  appearance: none;
+  border: 1px solid rgba(246, 231, 192, 0.7);
+  background: transparent;
+  color: #f6e7c0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cal-viewer img {
+  display: block;
+  width: min(100%, 440px);
+  height: auto;
+  margin: 14px auto 0;
+  border-radius: 12px;
+}
+.cal-viewer .cal-hint { color: #f0e2c4; }

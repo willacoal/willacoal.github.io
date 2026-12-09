@@ -1,0 +1,48 @@
+{
+  "year": 2027,
+  "gift": {
+    "title": {
+      "zh": "2027 日历 · 送给你的礼物",
+      "en": "2027 Calendar · A Gift for You"
+    },
+    "line": {
+      "zh": "一整年的光，都在这一张画里。愿每一小点光，都替你带一个愿望。",
+      "en": "A whole year of light, in one picture. May every little light carry a wish."
+    },
+    "phone": {
+      "image": "assets/calendar/willa-coal-calendar-2027.jpg",
+      "preview": "assets/calendar/calendar-2027-preview.jpg",
+      "filename": "willa-coal-calendar-2027.jpg"
+    },
+    "desktop": {
+      "image": "assets/calendar/willa-coal-calendar-2027-desktop.jpg",
+      "preview": "assets/calendar/calendar-2027-desktop-preview.jpg",
+      "filename": "willa-coal-calendar-2027-desktop.jpg"
+    }
+  },
+  "ui": {
+    "zh": {
+      "back": "返回",
+      "download": "免费下载",
+      "hint": "长按图片即可保存到相册",
+      "hintEn": "Long-press the image to save to Photos",
+      "months": "每月一页",
+      "close": "关闭",
+      "previewAlt": "2027 年日历，Willa 和 Coal 在许愿树下",
+      "phone": "手机壁纸 · Phone",
+      "desktop": "电脑壁纸 · Desktop"
+    },
+    "en": {
+      "back": "Back",
+      "download": "Download",
+      "hint": "Long-press the image to save to Photos",
+      "hintEn": "长按图片即可保存到相册",
+      "months": "Month by month",
+      "close": "Close",
+      "previewAlt": "The 2027 calendar, Willa and Coal under the wishing tree",
+      "phone": "手机壁纸 · Phone",
+      "desktop": "电脑壁纸 · Desktop"
+    }
+  },
+  "months": []
+}
