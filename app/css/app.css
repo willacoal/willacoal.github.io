@@ -217,6 +217,8 @@ button:focus-visible {
   width: 28px;
   height: 28px;
   padding: 0;
+  display: grid;
+  place-items: center;
   border: 0;
   border-radius: 50%;
   background: radial-gradient(circle, #fff6d8 0%, #f3e2b0 70%);
@@ -225,10 +227,9 @@ button:focus-visible {
 }
 
 .leaf-badge img {
-  width: 100%;
-  height: 100%;
+  width: 16px;
+  height: auto;
   display: block;
-  object-fit: contain;
 }
 
 .leaf-badge[hidden] { display: none; }
@@ -302,6 +303,11 @@ button:focus-visible {
   background: radial-gradient(circle, var(--coal-glow, transparent), transparent 68%);
   pointer-events: none;
 }
+.coal-motion {
+  position: absolute;
+  inset: 0;
+  transform-origin: center bottom;
+}
 .coal-photos .coal-photo {
   position: absolute;
   inset: 0;
@@ -311,38 +317,78 @@ button:focus-visible {
   object-fit: contain;
   object-position: center bottom;
   opacity: 0;
-  transition: opacity 0.45s ease;
+  transform: scale(0.985);
+  transform-origin: center bottom;
+  transition:
+    opacity 400ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 420ms cubic-bezier(0.33, 0.08, 0.25, 1);
 }
-.coal-photos .coal-photo.is-front { opacity: 1; }
-.coal-photos.is-bounce { animation: mood-bounce 0.72s cubic-bezier(0.2, 1.45, 0.4, 1); }
-.coal-photos.is-wave { animation: mood-wave 0.9s ease; }
-.coal-photos.is-sway { animation: mood-sway 1.5s ease-in-out; }
-.coal-photos.is-breathe { animation: mood-breathe 3.4s ease-in-out infinite; transform-origin: center bottom; }
-.coal-photos.is-tilt { animation: mood-tilt 0.95s ease; }
+.coal-photos .coal-photo.is-front {
+  opacity: 1;
+  transform: scale(1);
+}
+.coal-motion.is-idle {
+  animation: coal-idle 3.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.coal-motion.is-bounce {
+  animation: mood-bounce 1.55s cubic-bezier(0.37, 0.06, 0.22, 1);
+}
+.coal-motion.is-wave {
+  animation: mood-wave 2.05s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+.coal-motion.is-sway {
+  animation: mood-sway 1.85s cubic-bezier(0.42, 0.04, 0.28, 1);
+}
+.coal-motion.is-breathe {
+  transform-origin: center bottom;
+  animation: mood-breathe 3.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.coal-motion.is-tilt {
+  animation: mood-tilt 1.75s cubic-bezier(0.4, 0.02, 0.24, 1);
+}
+@keyframes coal-idle {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-0.8px) scale(0.996, 1.01); }
+}
 @keyframes mood-bounce {
-  0%, 100% { transform: translateY(0); }
-  35% { transform: translateY(-16px); }
-  62% { transform: translateY(0); }
-  80% { transform: translateY(-6px); }
+  0% { transform: translateY(0) scale(1, 1); }
+  16% { transform: translateY(-6px) scale(0.988, 1.016); }
+  34% { transform: translateY(0) scale(1.02, 0.98); }
+  46% { transform: translateY(0) scale(1.004, 0.998); }
+  60% { transform: translateY(-2.5px) scale(0.994, 1.01); }
+  76% { transform: translateY(0) scale(1.014, 0.988); }
+  90% { transform: translateY(0) scale(0.998, 1.003); }
+  100% { transform: translateY(0) scale(1, 1); }
 }
 @keyframes mood-wave {
-  0%, 100% { transform: rotate(0deg); }
-  28% { transform: rotate(-8deg); }
-  55% { transform: rotate(7deg); }
-  78% { transform: rotate(-3deg); }
+  0% { transform: rotate(0deg) scale(1, 1); }
+  14% { transform: rotate(-2.2deg) scale(1.01, 0.99); }
+  28% { transform: rotate(0.3deg) scale(1, 1); }
+  42% { transform: rotate(2.2deg) scale(0.99, 1.01); }
+  56% { transform: rotate(0deg) scale(1, 1); }
+  70% { transform: rotate(-1.6deg) scale(1.006, 0.994); }
+  84% { transform: rotate(1.4deg) scale(0.994, 1.006); }
+  100% { transform: rotate(0deg) scale(1, 1); }
 }
 @keyframes mood-sway {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(4deg); }
+  0% { transform: rotate(0deg) translateX(0) scale(1, 1); }
+  52% { transform: rotate(2.2deg) translateX(2px) scale(1.012, 0.988); }
+  76% { transform: rotate(1deg) translateX(1px) scale(1.006, 0.994); }
+  100% { transform: rotate(0deg) translateX(0) scale(1, 1); }
 }
 @keyframes mood-breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.04, 0.97); }
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(0.994, 1.015); }
 }
 @keyframes mood-tilt {
-  0%, 100% { transform: rotate(0deg); }
-  45% { transform: rotate(-11deg); }
-  75% { transform: rotate(-6deg); }
+  0% { transform: rotate(0deg) translateY(0) scale(1, 1); }
+  36% { transform: rotate(-3deg) translateY(-2px) scale(0.99, 1.018); }
+  64% { transform: rotate(-2.6deg) translateY(-1.5px) scale(0.992, 1.014); }
+  100% { transform: rotate(0deg) translateY(0) scale(1, 1); }
+}
+.card.is-playing .coal-visual:has(.coal-photo.is-front),
+.card.is-sleeping .coal-visual:has(.coal-photo.is-front) {
+  animation: none;
 }
 .kitten[hidden] { display: none !important; }
 
@@ -884,6 +930,12 @@ body.reward-open { overflow: hidden; }
   object-fit: contain;
   display: block;
 }
+#giftLeafImg {
+  width: 68px;
+  height: auto;
+  max-height: 110px;
+  object-fit: contain;
+}
 .gift-frame {
   background: #f4ead4;
   padding: 5px;
@@ -1072,27 +1124,28 @@ body.reward-open { overflow: hidden; }
   font-size: 14px;
 }
 .leaf-stage {
-  height: 200px;
+  min-height: 240px;
   display: grid;
   place-items: center;
 }
-.leaf-wrap { position: relative; width: 150px; height: 150px; }
+.leaf-wrap { position: relative; width: 152px; }
 .wish-leaf {
-  width: 100%;
-  height: 100%;
+  width: 152px;
+  height: auto;
   display: block;
   object-fit: contain;
   opacity: 0;
 }
-.wish-leaf.falling { animation: leaf-fall 1.15s ease-in forwards; }
+.wish-leaf.falling { animation: leaf-fall 1.25s cubic-bezier(0.22, 0.7, 0.25, 1) forwards; }
 .wish-leaf.landed {
   opacity: 1;
-  animation: leaf-shimmer 2.6s ease-in-out infinite;
+  transform: none;
+  animation: leaf-shimmer 2.8s ease-in-out infinite;
 }
 @keyframes leaf-fall {
-  0% { transform: translateY(-160px) rotate(-16deg); opacity: 0; }
+  0% { transform: translateY(-110px) rotate(-12deg) scale(1); opacity: 0; }
   20% { opacity: 1; }
-  100% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
 }
 @keyframes leaf-shimmer {
   0%, 100% { filter: drop-shadow(0 8px 8px rgba(80, 50, 10, 0.35)) brightness(1); }
@@ -1190,8 +1243,20 @@ body.reward-open { overflow: hidden; }
   .wish-leaf.landed,
   .fall-leaf,
   .coal-btn.is-flick .tail,
-  .coal-btn.is-hop .coal-visual {
+  .coal-btn.is-hop .coal-visual,
+  .coal-motion,
+  .coal-motion.is-idle,
+  .coal-motion.is-bounce,
+  .coal-motion.is-wave,
+  .coal-motion.is-sway,
+  .coal-motion.is-breathe,
+  .coal-motion.is-tilt {
     animation: none;
+  }
+  .coal-photos .coal-photo,
+  .coal-photos .coal-photo.is-front {
+    transition: opacity 400ms ease;
+    transform: none;
   }
   .willa,
   .complete-scene,
