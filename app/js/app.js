@@ -55,6 +55,24 @@
   var toast = document.getElementById("toast");
   var brand = document.getElementById("brand");
   var meowAudio = null;
+  var fastFocus = false;
+  var logPick = "";
+  var pickedDate = "";
+  var viewMonth = new Date();
+  var restLineText = "";
+  var restingDone = false;
+  var pendingReveal = false;
+  var audioCtx = null;
+  var clock = {
+    kind: "",
+    endAt: 0,
+    left: 0,
+    paused: false,
+    done: false,
+    tick: 0,
+    deadline: 0,
+    onDone: null
+  };
 
   function $(id) { return document.getElementById(id); }
 
@@ -73,7 +91,18 @@
   }
 
   function defaultState() {
-    return { lanterns: 0, lastCheckIn: null, history: [], lang: browserLang(), sound: false, reward: null, coalMood: null };
+    return {
+      lanterns: 0,
+      lastCheckIn: null,
+      history: [],
+      lang: browserLang(),
+      sound: false,
+      reward: null,
+      coalMood: null,
+      lights: {},
+      moodLog: {},
+      remindAt: "21:00"
+    };
   }
 
   function load() {
@@ -108,6 +137,40 @@
           seen: { letter: !!seen.letter, art: !!seen.art, wish: !!seen.wish },
           wallpaper: raw.reward.wallpaper === "1" || raw.reward.wallpaper === "2" ? raw.reward.wallpaper : ""
         };
+      }
+      base.lights = {};
+      if (raw.lights && typeof raw.lights === "object" && !Array.isArray(raw.lights)) {
+        Object.keys(raw.lights).forEach(function (day) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+          var rec = raw.lights[day];
+          if (!rec || typeof rec !== "object") return;
+          var n = Math.floor(Number(rec.n));
+          base.lights[day] = {
+            n: isFinite(n) && n > 0 ? Math.min(3, n) : 0,
+            checkin: rec.checkin === true,
+            mood: rec.mood === true,
+            focus: Math.max(0, Math.floor(Number(rec.focus)) || 0)
+          };
+        });
+      }
+      base.moodLog = {};
+      if (raw.moodLog && typeof raw.moodLog === "object" && !Array.isArray(raw.moodLog)) {
+        Object.keys(raw.moodLog).forEach(function (day) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+          var rec = raw.moodLog[day];
+          var ids = { happy: 1, hello: 1, comfort: 1, sleep: 1, curious: 1 };
+          if (!rec || !ids[rec.mood]) return;
+          var note = typeof rec.note === "string" ? Array.from(rec.note).slice(0, 80).join("") : "";
+          base.moodLog[day] = { mood: rec.mood, note: note };
+        });
+      }
+      if (typeof raw.remindAt === "string") {
+        var tm = /^(\d{1,2}):(\d{2})/.exec(raw.remindAt);
+        if (tm) {
+          var hh = Math.min(23, Math.max(0, parseInt(tm[1], 10)));
+          var mm = Math.min(59, Math.max(0, parseInt(tm[2], 10)));
+          base.remindAt = (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+        }
       }
     } catch (err) {
       return base;
@@ -241,6 +304,7 @@
         "</button>";
     });
     moodsEl.innerHTML = html;
+    if ($("logMoods")) $("logMoods").innerHTML = html;
   }
 
   function watchArt(img) {
@@ -501,6 +565,8 @@
     }
 
     renderForest();
+    paintHomeTools();
+    paintCompanion();
   }
 
   function fly(from, to) {
@@ -562,13 +628,22 @@
     }
     locked = true;
     var token = ++flowToken;
-    session.phase = "replying";
-    state.lanterns += 1;
+    var lit = grantLantern("checkin");
     state.lastCheckIn = todayKey();
     state.history.push({ date: state.lastCheckIn, mood: mood.id });
+    if (!lit) {
+      session.phase = "settled";
+      save();
+      render();
+      playMoodMotion(mood.motion);
+      showToast(ui().capToast);
+      return;
+    }
+    session.phase = "replying";
     save();
     render();
     playMoodMotion(mood.motion);
+    showToast(ui().litToast.replace("{n}", String(state.lanterns)));
 
     var index = state.lanterns - 1;
     var spot = spots[index];
@@ -952,6 +1027,7 @@
     state.lastCheckIn = null;
     state.history = [];
     state.reward = null;
+    state.lights = {};
   }
 
   function resetDemo() {
@@ -969,6 +1045,659 @@
     render();
     scrollForestToBottom();
     showToast(ui().resetToast);
+  }
+
+  var MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  function litTodayCount() {
+    var day = todayKey();
+    var rec = state.lights && state.lights[day];
+    if (rec && typeof rec.n === "number") return rec.n;
+    if (state.lastCheckIn === day) return 1;
+    return 0;
+  }
+
+  function dayRecord(day) {
+    if (!state.lights || typeof state.lights !== "object" || Array.isArray(state.lights)) state.lights = {};
+    var rec = state.lights[day];
+    if (!rec || typeof rec !== "object" || Array.isArray(rec)) {
+      var already = state.lastCheckIn === day ? 1 : 0;
+      rec = { n: already, checkin: already === 1, mood: false, focus: 0 };
+      state.lights[day] = rec;
+    }
+    var n = Math.floor(Number(rec.n));
+    rec.n = isFinite(n) && n > 0 ? Math.min(3, n) : 0;
+    rec.checkin = rec.checkin === true;
+    rec.mood = rec.mood === true;
+    rec.focus = Math.max(0, Math.floor(Number(rec.focus)) || 0);
+    return rec;
+  }
+
+  function grantLantern(kind) {
+    var rec = dayRecord(todayKey());
+    if (kind === "checkin") {
+      if (rec.checkin) return false;
+      rec.checkin = true;
+    } else if (kind === "mood") {
+      if (rec.mood) return false;
+      rec.mood = true;
+    }
+    if (rec.n >= 3) return false;
+    rec.n += 1;
+    if (kind === "focus") rec.focus += 1;
+    state.lanterns += 1;
+    return true;
+  }
+
+  function bloomLantern() {
+    render();
+    var index = state.lanterns - 1;
+    if (mapBuilt && index >= 0 && index < spots.length) {
+      var el = lanternEl(index);
+      if (el) el.classList.add("bloom");
+    }
+    var willReward = !!(spots.length && index === spots.length - 1 && !(state.reward && state.reward.granted));
+    maybeReward(index);
+    pendingReveal = !willReward;
+  }
+
+  function paintHomeTools() {
+    if (!$("openFocus")) return;
+    var copy = ui();
+    $("openFocus").textContent = copy.focus;
+    $("openMood").textContent = copy.moodLog;
+    $("dayLightCount").textContent = copy.dayLights.replace("{n}", String(litTodayCount()));
+    $("remindLabel").textContent = copy.remindLabel;
+    $("remindBtn").textContent = copy.remindBtn;
+    $("remindNote").textContent = copy.remindNote;
+    $("remindTime").setAttribute("aria-label", copy.remindTimeAria);
+    if (document.activeElement !== $("remindTime")) $("remindTime").value = state.remindAt || "21:00";
+  }
+
+  function syncOverlay() {
+    var open = ($("calm") && !$("calm").hidden) || ($("moodSheet") && !$("moodSheet").hidden);
+    document.body.classList.toggle("overlay-open", !!open);
+  }
+
+  function hideCalm() {
+    if ($("calm")) $("calm").hidden = true;
+    syncOverlay();
+    if (!pendingReveal) return;
+    pendingReveal = false;
+    var index = Math.min(state.lanterns, spots.length) - 1;
+    var el = lanternEl(index);
+    if (!el) return;
+    revealForest();
+    scrollLanternIntoView(el);
+  }
+
+  function showCalm(which) {
+    $("calm").hidden = false;
+    $("calmSetup").hidden = which !== "setup";
+    $("calmRun").hidden = which !== "run";
+    $("calmRest").hidden = which !== "rest";
+    syncOverlay();
+    paintCalm();
+  }
+
+  function moodGlow(hex) {
+    var h = String(hex || "").replace("#", "");
+    if (h.length !== 6) return "rgba(230, 194, 122, 0.55)";
+    var n = parseInt(h, 16);
+    if (!isFinite(n)) return "rgba(230, 194, 122, 0.55)";
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + ",0.55)";
+  }
+
+  function setStageCoal(img, photos, moodId) {
+    var mood = moodById(moodId);
+    if (mood.image) img.src = mood.image;
+    img.alt = (mood.label && (mood.label[state.lang] || mood.label.zh)) || "Coal";
+    if (photos) photos.style.setProperty("--coal-glow", moodGlow(mood.color));
+  }
+
+  function paintNotify() {
+    var btn = $("notifyBtn");
+    if (!btn) return;
+    if (!window.Notification) {
+      btn.hidden = true;
+      return;
+    }
+    btn.hidden = false;
+    if (Notification.permission === "granted") {
+      btn.textContent = ui().notifyOn;
+      btn.disabled = true;
+    } else if (Notification.permission === "denied") {
+      btn.textContent = ui().notifyDenied;
+      btn.disabled = true;
+    } else {
+      btn.textContent = ui().notify;
+      btn.disabled = false;
+    }
+  }
+
+  function paintCalm() {
+    if (!$("calm") || $("calm").hidden) return;
+    var copy = ui();
+    $("focusTitle").textContent = copy.focusTitle;
+    $("focusLead").textContent = copy.focusLead;
+    $("customLabel").textContent = copy.custom;
+    $("customUnit").textContent = copy.customUnit;
+    $("focusCustomStart").textContent = copy.start;
+    $("fastHint").hidden = !fastFocus;
+    $("fastHint").textContent = copy.fastHint;
+    $("focusClose").setAttribute("aria-label", copy.close);
+    $("calmLang").textContent = copy.langToggle;
+    $("calmLang").setAttribute("aria-label", copy.langToggleAria);
+    var choices = document.querySelectorAll(".focus-choice");
+    for (var i = 0; i < choices.length; i++) {
+      var min = choices[i].getAttribute("data-min");
+      choices[i].textContent = copy["min" + min] || min;
+    }
+    if (!$("calmRun").hidden) {
+      $("calmPause").textContent = clock.paused ? copy.resume : copy.pause;
+      $("calmGiveUp").textContent = copy.giveUp;
+      $("calmCaption").textContent = clock.paused ? copy.paused : copy.focusing;
+      if (clock.kind === "focus") paintClock(clockRemain());
+    }
+    if (!$("calmRest").hidden) {
+      $("restTitle").textContent = copy.restTitle;
+      $("calmHonest").textContent = copy.honest;
+      $("restStart").textContent = copy.restOffer;
+      $("restSkip").textContent = copy.restSkip;
+      $("calmDone").textContent = copy.backForest;
+      $("restLine").textContent = restingDone ? copy.restDone : (restLineText || (copy.restLines && copy.restLines[0]) || "");
+      paintNotify();
+      if (clock.kind === "rest") paintClock(clockRemain());
+    }
+  }
+
+  function paintLogButtons() {
+    var root = $("logMoods");
+    if (!root) return;
+    root.setAttribute("aria-label", ui().moodsAria);
+    var buttons = root.querySelectorAll(".mood");
+    for (var i = 0; i < buttons.length; i++) {
+      var btn = buttons[i];
+      var mood = moodById(btn.getAttribute("data-mood"));
+      var label = btn.querySelector(".mood-label");
+      if (label && mood.label) label.textContent = mood.label[state.lang] || "";
+      btn.setAttribute("aria-pressed", logPick === mood.id ? "true" : "false");
+    }
+  }
+
+  function formatDayLabel(key) {
+    var parts = String(key || "").split("-");
+    if (parts.length !== 3) return key;
+    if (state.lang === "zh") return Number(parts[1]) + "月" + Number(parts[2]) + "日";
+    return MONTHS_EN[Number(parts[1]) - 1] + " " + Number(parts[2]);
+  }
+
+  function paintPickedNote() {
+    var el = $("moodDayNote");
+    if (!el) return;
+    if (!pickedDate) {
+      el.textContent = "";
+      return;
+    }
+    var log = state.moodLog && state.moodLog[pickedDate];
+    if (!log) {
+      el.textContent = formatDayLabel(pickedDate) + " · " + ui().moodEmpty;
+      return;
+    }
+    var mood = moodById(log.mood);
+    var name = (mood.label && mood.label[state.lang]) || "";
+    el.textContent = formatDayLabel(pickedDate) + " · " + name + (log.note ? "\n" + log.note : "");
+  }
+
+  function renderMonth() {
+    if (!$("monthGrid")) return;
+    var copy = ui();
+    var y = viewMonth.getFullYear();
+    var m = viewMonth.getMonth();
+    $("monthTitle").textContent = state.lang === "zh" ? (y + "年" + (m + 1) + "月") : (MONTHS_EN[m] + " " + y);
+    $("monthPrev").setAttribute("aria-label", copy.prevMonth);
+    $("monthNext").setAttribute("aria-label", copy.nextMonth);
+    var week = $("monthWeek");
+    week.innerHTML = "";
+    (copy.weekdays || []).forEach(function (name) {
+      var cell = document.createElement("span");
+      cell.textContent = name;
+      week.appendChild(cell);
+    });
+    var grid = $("monthGrid");
+    grid.innerHTML = "";
+    var first = new Date(y, m, 1);
+    var pad = (first.getDay() + 6) % 7;
+    var count = new Date(y, m + 1, 0).getDate();
+    var today = todayKey();
+    var i;
+    for (i = 0; i < pad; i++) {
+      var blank = document.createElement("span");
+      blank.className = "mood-day is-empty";
+      blank.setAttribute("aria-hidden", "true");
+      grid.appendChild(blank);
+    }
+    for (var d = 1; d <= count; d++) {
+      var key = y + "-" + (m + 1 < 10 ? "0" : "") + (m + 1) + "-" + (d < 10 ? "0" : "") + d;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mood-day";
+      btn.textContent = String(d);
+      btn.dataset.date = key;
+      var log = state.moodLog && state.moodLog[key];
+      if (log) {
+        var mood = moodById(log.mood);
+        btn.classList.add("is-logged");
+        btn.style.setProperty("--day", mood.color || "#E6C27A");
+        btn.style.color = log.mood === "happy" ? "#fffaf3" : "#2a2118";
+        var moodName = (mood.label && mood.label[state.lang]) || "";
+        btn.setAttribute("aria-label", formatDayLabel(key) + " " + moodName);
+      }
+      if (key === today) btn.classList.add("is-today");
+      if (key === pickedDate) btn.classList.add("is-picked");
+      grid.appendChild(btn);
+    }
+    paintPickedNote();
+  }
+
+  function paintMoodSheet() {
+    if (!$("moodSheet") || $("moodSheet").hidden) return;
+    var copy = ui();
+    $("moodTitle").textContent = copy.moodTitle;
+    $("moodLead").textContent = copy.moodLead;
+    $("noteLabel").textContent = copy.noteLabel;
+    $("logNote").setAttribute("placeholder", copy.moodPlaceholder);
+    $("logSave").textContent = copy.moodSave;
+    $("moodClose").setAttribute("aria-label", copy.close);
+    $("moodLang").textContent = copy.langToggle;
+    $("moodLang").setAttribute("aria-label", copy.langToggleAria);
+    paintLogButtons();
+    renderMonth();
+  }
+
+  function paintCompanion() {
+    paintCalm();
+    paintMoodSheet();
+  }
+
+  function updateNoteCount() {
+    var value = $("logNote") ? $("logNote").value : "";
+    var count = Array.from(value || "").length;
+    if ($("noteCount")) $("noteCount").textContent = count + " / 80";
+  }
+
+  function openMood() {
+    if ($("calm")) $("calm").hidden = true;
+    var todayLog = state.moodLog && state.moodLog[todayKey()];
+    logPick = todayLog ? todayLog.mood : "";
+    $("logNote").value = todayLog && todayLog.note ? todayLog.note : "";
+    updateNoteCount();
+    pickedDate = todayKey();
+    viewMonth = new Date();
+    viewMonth.setDate(1);
+    viewMonth.setHours(12, 0, 0, 0);
+    $("moodSheet").hidden = false;
+    syncOverlay();
+    paintMoodSheet();
+  }
+
+  function closeMood() {
+    $("moodSheet").hidden = true;
+    syncOverlay();
+  }
+
+  function saveMoodLog() {
+    if (!logPick) {
+      showToast(ui().pickMood);
+      return;
+    }
+    var day = todayKey();
+    var note = Array.from($("logNote").value || "").slice(0, 80).join("").trim();
+    if (!state.moodLog || typeof state.moodLog !== "object") state.moodLog = {};
+    var first = !state.moodLog[day];
+    state.moodLog[day] = { mood: logPick, note: note };
+    var lit = first ? grantLantern("mood") : false;
+    save();
+    pickedDate = day;
+    if (lit) {
+      showToast(ui().litToast.replace("{n}", String(state.lanterns)));
+      bloomLantern();
+    } else {
+      render();
+      showToast(first ? ui().capToast : ui().savedToast);
+    }
+  }
+
+  function shiftMonth(delta) {
+    viewMonth.setMonth(viewMonth.getMonth() + delta);
+    renderMonth();
+  }
+
+  function stopClockTimers() {
+    if (clock.tick) clearInterval(clock.tick);
+    if (clock.deadline) clearTimeout(clock.deadline);
+    clock.tick = 0;
+    clock.deadline = 0;
+  }
+
+  function clockRemain() {
+    if (clock.paused) return clock.left;
+    return Math.max(0, clock.endAt - Date.now());
+  }
+
+  function formatLeft(ms) {
+    var total = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function paintClock(ms) {
+    var text = formatLeft(ms);
+    if (clock.kind === "focus" && $("calmClock")) $("calmClock").textContent = text;
+    if (clock.kind === "rest" && $("restClock")) $("restClock").textContent = text;
+  }
+
+  function finishClock() {
+    if (clock.done || clock.paused || !clock.kind) return;
+    if (clock.endAt - Date.now() > 80) {
+      scheduleClock();
+      return;
+    }
+    clock.done = true;
+    var done = clock.onDone;
+    var kind = clock.kind;
+    stopClockTimers();
+    clock.kind = "";
+    if (kind === "focus") paintClock(0);
+    if (done) done();
+  }
+
+  function scheduleClock() {
+    stopClockTimers();
+    var left = Math.max(0, clock.endAt - Date.now());
+    clock.deadline = setTimeout(finishClock, left);
+    clock.tick = setInterval(function () {
+      if (clock.done || clock.paused || !clock.kind) return;
+      var remain = clock.endAt - Date.now();
+      paintClock(remain);
+      if (remain <= 0) finishClock();
+    }, 250);
+  }
+
+  function startClock(kind, ms, onDone) {
+    stopClockTimers();
+    clock.kind = kind;
+    clock.left = ms;
+    clock.endAt = Date.now() + ms;
+    clock.paused = false;
+    clock.done = false;
+    clock.onDone = onDone;
+    paintClock(ms);
+    scheduleClock();
+  }
+
+  function pauseClock() {
+    if (clock.paused || clock.done || !clock.kind) return;
+    clock.left = Math.max(0, clock.endAt - Date.now());
+    clock.paused = true;
+    stopClockTimers();
+    paintClock(clock.left);
+  }
+
+  function resumeClock() {
+    if (!clock.paused || clock.done || !clock.kind) return;
+    clock.paused = false;
+    clock.endAt = Date.now() + clock.left;
+    scheduleClock();
+  }
+
+  function onClockWake() {
+    if (clock.paused || clock.done || !clock.kind) return;
+    var remain = clock.endAt - Date.now();
+    paintClock(remain);
+    if (remain <= 0) finishClock();
+  }
+
+  function focusLength(minutes) {
+    if (fastFocus) return 10 * 1000;
+    var m = Math.floor(Number(minutes));
+    if (!isFinite(m) || m < 1) m = 1;
+    if (m > 180) m = 180;
+    return m * 60 * 1000;
+  }
+
+  function armAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") {
+        var pending = audioCtx.resume();
+        if (pending && pending.catch) pending.catch(function () {});
+      }
+    } catch (err) {
+      return null;
+    }
+    return audioCtx;
+  }
+
+  function playChime() {
+    var ctx = armAudio();
+    if (!ctx) return;
+    var go = function () {
+      if (!ctx || ctx.state === "suspended") return;
+      var now = ctx.currentTime;
+      [523.25, 659.25].forEach(function (freq, i) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        var t = now + i * 0.14;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.05, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.9);
+      });
+    };
+    if (ctx.state === "suspended") {
+      var pending = ctx.resume();
+      if (pending && pending.then) pending.then(go).catch(function () {});
+      return;
+    }
+    go();
+  }
+
+  function pickRestLine() {
+    var list = ui().restLines || [];
+    if (!list.length) return "";
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function notifyRest(line) {
+    if (!window.Notification || Notification.permission !== "granted") return;
+    try {
+      new Notification(ui().restTitle, { body: line, tag: "coal-rest" });
+    } catch (err) {}
+  }
+
+  function giveUpFocus() {
+    stopClockTimers();
+    clock.kind = "";
+    clock.done = true;
+    clock.paused = false;
+    hideCalm();
+    showToast(ui().giveUpToast);
+  }
+
+  function beginFocus(minutes) {
+    armAudio();
+    restingDone = false;
+    setStageCoal($("calmCoal"), $("calmPhotos"), activeMoodId());
+    showCalm("run");
+    $("calmCaption").textContent = ui().focusing;
+    startClock("focus", focusLength(minutes), completeFocus);
+  }
+
+  function completeFocus() {
+    restLineText = pickRestLine();
+    restingDone = false;
+    setStageCoal($("restCoal"), $("restPhotos"), "comfort");
+    $("restClock").hidden = true;
+    $("restStart").hidden = false;
+    $("restSkip").hidden = true;
+    showCalm("rest");
+    playChime();
+    try { if (navigator.vibrate) navigator.vibrate([28, 50, 28]); } catch (err) {}
+    notifyRest(restLineText);
+    var lit = grantLantern("focus");
+    save();
+    if (lit) {
+      showToast(ui().litToast.replace("{n}", String(state.lanterns)));
+      bloomLantern();
+    } else {
+      showToast(ui().capToast);
+      render();
+    }
+  }
+
+  function beginRest() {
+    if (clock.kind === "rest" && !clock.done) return;
+    armAudio();
+    restingDone = false;
+    $("restStart").hidden = true;
+    $("restSkip").hidden = false;
+    $("restClock").hidden = false;
+    $("restLine").textContent = restLineText || (ui().restLines && ui().restLines[0]) || "";
+    startClock("rest", 5 * 60 * 1000, completeRest);
+  }
+
+  function completeRest() {
+    restingDone = true;
+    $("restClock").hidden = true;
+    $("restSkip").hidden = true;
+    $("restStart").hidden = true;
+    if ($("restLine")) $("restLine").textContent = ui().restDone;
+    playChime();
+    try { if (navigator.vibrate) navigator.vibrate(16); } catch (err) {}
+  }
+
+  function skipRest() {
+    stopClockTimers();
+    clock.done = true;
+    clock.kind = "";
+    restingDone = true;
+    $("restClock").hidden = true;
+    $("restSkip").hidden = true;
+    $("restStart").hidden = true;
+    $("restLine").textContent = ui().restDone;
+  }
+
+  function openFocus() {
+    closeMood();
+    stopClockTimers();
+    clock.kind = "";
+    clock.done = true;
+    showCalm("setup");
+  }
+
+  function startCustomFocus() {
+    var raw = String($("focusCustom").value || "").trim();
+    var n = Math.floor(Number(raw));
+    if (!raw || !isFinite(n) || n < 1 || n > 180) {
+      showToast(ui().customInvalid);
+      return;
+    }
+    beginFocus(n);
+  }
+
+  function icsEscape(text) {
+    return String(text).replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+  }
+
+  function utf8Len(ch) {
+    if (window.TextEncoder) return new TextEncoder().encode(ch).length;
+    return unescape(encodeURIComponent(ch)).length;
+  }
+
+  function foldIcs(line) {
+    var out = "";
+    var bytes = 0;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line.charAt(i);
+      var size = utf8Len(ch);
+      if (out && bytes + size > 73) {
+        out += "\r\n ";
+        bytes = 1;
+      }
+      out += ch;
+      bytes += size;
+    }
+    return out;
+  }
+
+  function rememberTime(value) {
+    var tm = /^(\d{1,2}):(\d{2})/.exec(value || "");
+    if (!tm) return state.remindAt || "21:00";
+    var hh = Math.min(23, Math.max(0, parseInt(tm[1], 10)));
+    var mm = Math.min(59, Math.max(0, parseInt(tm[2], 10)));
+    return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+  }
+
+  function downloadIcs() {
+    state.remindAt = rememberTime($("remindTime").value || state.remindAt);
+    save();
+    $("remindTime").value = state.remindAt;
+    var parts = state.remindAt.split(":");
+    var start = new Date();
+    start.setSeconds(0, 0);
+    start.setHours(Number(parts[0]), Number(parts[1]), 0, 0);
+    if (start.getTime() <= Date.now()) start.setDate(start.getDate() + 1);
+    function p2(n) { return (n < 10 ? "0" : "") + n; }
+    function localStamp(d) {
+      return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "T" + p2(d.getHours()) + p2(d.getMinutes()) + "00";
+    }
+    function utcStamp(d) {
+      return d.getUTCFullYear() + p2(d.getUTCMonth() + 1) + p2(d.getUTCDate()) + "T" + p2(d.getUTCHours()) + p2(d.getUTCMinutes()) + p2(d.getUTCSeconds()) + "Z";
+    }
+    var copy = ui();
+    var url = "https://willacoal.github.io/app/";
+    var lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Willa and Coal//A Little Light//EN",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      "BEGIN:VEVENT",
+      "UID:coal-daily-lantern@willacoal.github.io",
+      "DTSTAMP:" + utcStamp(new Date()),
+      "DTSTART:" + localStamp(start),
+      "RRULE:FREQ=DAILY",
+      "SUMMARY:" + icsEscape(copy.icsTitle),
+      "DESCRIPTION:" + icsEscape(copy.icsBody + "\n" + url),
+      "URL:" + url,
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:" + icsEscape(copy.icsTitle),
+      "TRIGGER:PT0S",
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ];
+    var body = lines.map(foldIcs).join("\r\n") + "\r\n";
+    var blob = new Blob([body], { type: "text/calendar;charset=utf-8" });
+    var a = document.createElement("a");
+    var href = URL.createObjectURL(blob);
+    a.href = href;
+    a.download = "coal-daily.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(href); }, 2500);
+    showToast(copy.icsToast);
   }
 
   function bind() {
@@ -1071,11 +1800,68 @@
     brand.addEventListener("pointerleave", cancelPress);
     brand.addEventListener("pointercancel", cancelPress);
     brand.addEventListener("contextmenu", function (event) { event.preventDefault(); });
+
+    $("openFocus").addEventListener("click", openFocus);
+    $("openMood").addEventListener("click", openMood);
+    $("moodClose").addEventListener("click", closeMood);
+    $("focusClose").addEventListener("click", hideCalm);
+    document.querySelector(".focus-choices").addEventListener("click", function (event) {
+      var btn = event.target.closest(".focus-choice");
+      if (!btn) return;
+      beginFocus(Number(btn.getAttribute("data-min")));
+    });
+    $("focusCustomStart").addEventListener("click", startCustomFocus);
+    $("calmPause").addEventListener("click", function () {
+      if (clock.paused) resumeClock();
+      else pauseClock();
+      paintCalm();
+    });
+    $("calmGiveUp").addEventListener("click", giveUpFocus);
+    $("restStart").addEventListener("click", beginRest);
+    $("restSkip").addEventListener("click", skipRest);
+    $("calmDone").addEventListener("click", function () {
+      stopClockTimers();
+      clock.kind = "";
+      clock.done = true;
+      hideCalm();
+    });
+    $("notifyBtn").addEventListener("click", function () {
+      if (!window.Notification || Notification.permission !== "default") return;
+      var pending = Notification.requestPermission();
+      if (pending && pending.then) pending.then(function () { paintNotify(); }).catch(function () {});
+    });
+    $("calmLang").addEventListener("click", function () { langBtn.click(); });
+    $("moodLang").addEventListener("click", function () { langBtn.click(); });
+    $("logMoods").addEventListener("click", function (event) {
+      var btn = event.target.closest(".mood");
+      if (!btn) return;
+      logPick = btn.getAttribute("data-mood");
+      paintLogButtons();
+    });
+    $("logNote").addEventListener("input", updateNoteCount);
+    $("logSave").addEventListener("click", saveMoodLog);
+    $("monthPrev").addEventListener("click", function () { shiftMonth(-1); });
+    $("monthNext").addEventListener("click", function () { shiftMonth(1); });
+    $("monthGrid").addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-date]");
+      if (!btn) return;
+      pickedDate = btn.getAttribute("data-date");
+      renderMonth();
+    });
+    $("remindBtn").addEventListener("click", downloadIcs);
+    $("remindTime").addEventListener("change", function () {
+      state.remindAt = rememberTime($("remindTime").value);
+      save();
+      $("remindTime").value = state.remindAt;
+    });
+    document.addEventListener("visibilitychange", onClockWake);
+    window.addEventListener("pageshow", onClockWake);
   }
 
   var params = new URLSearchParams(location.search);
   var demoParam = params.get("demo");
   var demoMode = demoParam === "full" ? "full" : (demoParam === "1" ? "few" : "");
+  fastFocus = demoParam === "fast";
   if (demoMode) {
     applyDemo(demoMode);
     save();

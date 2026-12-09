@@ -244,6 +244,19 @@
         <p class="line" id="line" aria-live="polite"></p>
         <p class="chip" id="moodChip" hidden></p>
         <div class="moods" id="moods" role="group"></div>
+        <div class="day-tools" id="dayTools">
+          <p class="day-light" id="dayLightCount"></p>
+          <div class="day-actions">
+            <button type="button" class="day-action" id="openFocus"></button>
+            <button type="button" class="day-action" id="openMood"></button>
+          </div>
+          <div class="remind">
+            <label class="remind-label" id="remindLabel" for="remindTime"></label>
+            <input type="time" id="remindTime" value="21:00" step="60" />
+            <button type="button" class="remind-btn" id="remindBtn"></button>
+            <p class="remind-note" id="remindNote"></p>
+          </div>
+        </div>
         <section class="forest" aria-labelledby="forestLabel">
           <div class="forest-head">
             <div class="forest-title">
@@ -341,6 +354,83 @@
             <input class="wish-input" id="wishInput" type="text" maxlength="40" autocomplete="off" />
             <p class="wish-count" id="wishCount">0 / 40</p>
             <button type="button" class="reward-next" id="rewardNext"></button>
+          </div>
+        </div>
+      </div>
+      <div class="calm" id="calm" hidden>
+        <div class="calm-panel" id="calmSetup">
+          <button type="button" class="lang sheet-lang" id="calmLang"></button>
+          <button type="button" class="sheet-close" id="focusClose">×</button>
+          <h2 id="focusTitle"></h2>
+          <p class="calm-lead" id="focusLead"></p>
+          <div class="focus-choices">
+            <button type="button" class="focus-choice" data-min="15"></button>
+            <button type="button" class="focus-choice" data-min="25"></button>
+            <button type="button" class="focus-choice" data-min="45"></button>
+          </div>
+          <div class="focus-custom">
+            <label id="customLabel" for="focusCustom"></label>
+            <input id="focusCustom" type="number" min="1" max="180" inputmode="numeric" />
+            <span id="customUnit"></span>
+            <button type="button" class="calm-primary" id="focusCustomStart"></button>
+          </div>
+          <p class="fast-hint" id="fastHint" hidden></p>
+        </div>
+        <div class="calm-panel" id="calmRun" hidden>
+          <div class="calm-stage">
+            <span class="coal-photos calm-coal" id="calmPhotos">
+              <span class="coal-motion is-breathe" id="calmMotion">
+                <img id="calmCoal" class="coal-photo is-front" alt="" />
+              </span>
+            </span>
+            <p class="calm-clock" id="calmClock" role="timer">25:00</p>
+          </div>
+          <p class="calm-caption" id="calmCaption"></p>
+          <div class="calm-actions">
+            <button type="button" class="calm-primary" id="calmPause"></button>
+            <button type="button" class="calm-quiet" id="calmGiveUp"></button>
+          </div>
+        </div>
+        <div class="calm-panel" id="calmRest" hidden>
+          <div class="calm-stage calm-stage-rest">
+            <span class="coal-photos calm-coal" id="restPhotos">
+              <span class="coal-motion is-breathe">
+                <img id="restCoal" class="coal-photo is-front" alt="" />
+              </span>
+            </span>
+          </div>
+          <h2 id="restTitle"></h2>
+          <p class="calm-line" id="restLine"></p>
+          <p class="calm-clock" id="restClock" role="timer" hidden>05:00</p>
+          <p class="calm-honest" id="calmHonest"></p>
+          <div class="calm-actions">
+            <button type="button" class="calm-primary" id="restStart"></button>
+            <button type="button" class="calm-quiet" id="restSkip" hidden></button>
+            <button type="button" class="calm-quiet" id="notifyBtn"></button>
+            <button type="button" class="calm-quiet" id="calmDone"></button>
+          </div>
+        </div>
+      </div>
+      <div class="sheet" id="moodSheet" hidden>
+        <div class="sheet-panel">
+          <button type="button" class="lang sheet-lang" id="moodLang"></button>
+          <button type="button" class="sheet-close" id="moodClose">×</button>
+          <h2 id="moodTitle"></h2>
+          <p class="calm-lead" id="moodLead"></p>
+          <div class="moods log-moods" id="logMoods" role="group"></div>
+          <label class="sr" id="noteLabel" for="logNote"></label>
+          <textarea id="logNote" rows="2" maxlength="80"></textarea>
+          <p class="note-count" id="noteCount">0 / 80</p>
+          <button type="button" class="calm-primary" id="logSave"></button>
+          <div class="month">
+            <div class="month-head">
+              <button type="button" id="monthPrev">‹</button>
+              <h3 id="monthTitle"></h3>
+              <button type="button" id="monthNext">›</button>
+            </div>
+            <div class="month-week" id="monthWeek"></div>
+            <div class="month-grid" id="monthGrid"></div>
+            <p class="mood-day-note" id="moodDayNote"></p>
           </div>
         </div>
       </div>
