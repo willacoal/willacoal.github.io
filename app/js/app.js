@@ -48,7 +48,7 @@
   var mapBuilt = false;
   var rewardCopy = null;
   var rewardStep = "letter";
-  var rewardReview = false;
+  var viewingWallpaper = "";
   var toast = document.getElementById("toast");
   var brand = document.getElementById("brand");
   var meowAudio = null;
@@ -81,7 +81,8 @@
         base.reward = {
           granted: true,
           wish: typeof raw.reward.wish === "string" ? Array.from(raw.reward.wish).slice(0, 40).join("") : "",
-          seen: { letter: !!seen.letter, art: !!seen.art, wish: !!seen.wish }
+          seen: { letter: !!seen.letter, art: !!seen.art, wish: !!seen.wish },
+          wallpaper: raw.reward.wallpaper === "1" || raw.reward.wallpaper === "2" ? raw.reward.wallpaper : ""
         };
       }
     } catch (err) {
@@ -555,17 +556,35 @@
   function showCompleteScene() {
     return new Promise(function (resolve) {
       var scene = $("completeScene");
-      if (!scene) { resolve(); return; }
-      if (rewardCopy && rewardCopy.complete) $("completeImg").src = rewardCopy.complete;
-      scene.hidden = false;
-      requestAnimationFrame(function () { scene.classList.add("show"); });
-      setTimeout(function () {
-        scene.classList.remove("show");
-        setTimeout(function () {
-          scene.hidden = true;
-          resolve();
-        }, reduceMotion ? 0 : 900);
-      }, reduceMotion ? 500 : 2200);
+      var img = $("completeImg");
+      if (!scene || !img) { resolve(); return; }
+      var src = (rewardCopy && rewardCopy.complete) || "assets/rewards/forest-complete.jpg";
+      var hint = $("completeHint");
+      if (hint) hint.textContent = rewardUi().continueHint || "";
+      function reveal() {
+        scene.hidden = false;
+        requestAnimationFrame(function () { scene.classList.add("show"); });
+        var done = false;
+        function finish() {
+          if (done) return;
+          done = true;
+          scene.removeEventListener("click", finish);
+          scene.classList.remove("show");
+          setTimeout(function () {
+            scene.hidden = true;
+            resolve();
+          }, reduceMotion ? 0 : 700);
+        }
+        scene.addEventListener("click", finish);
+        setTimeout(finish, reduceMotion ? 700 : 5600);
+      }
+      if (img.getAttribute("src") !== src) {
+        img.onload = function () { img.onload = null; reveal(); };
+        img.onerror = function () { img.onerror = null; reveal(); };
+        img.src = src;
+      } else {
+        reveal();
+      }
     });
   }
 
@@ -632,8 +651,64 @@
     $("giftClose").textContent = closeLabel;
     $("giftBack").textContent = (screen.back && screen.back[state.lang]) || "";
     if (rewardCopy.letterArt) $("giftLetterImg").src = rewardCopy.letterArt;
-    if (rewardCopy.illustration) $("giftArtImg").src = rewardCopy.illustration;
+    var chosen = wallpaperById(state.reward && state.reward.wallpaper) || (rewardCopy.wallpapers && rewardCopy.wallpapers[0]);
+    if (chosen) $("giftArtImg").src = chosen.src;
     if (rewardCopy.leaf) $("giftLeafImg").src = rewardCopy.leaf;
+  }
+
+  function wallpaperById(id) {
+    var list = (rewardCopy && rewardCopy.wallpapers) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function wallpaperLabel(item) {
+    if (!item) return "";
+    return state.lang === "en" ? (item.en || item.zh || "") : (item.zh || item.en || "");
+  }
+
+  function renderWallpaperChoice() {
+    var copy = rewardUi();
+    var pair = $("wallpaperPair");
+    var list = rewardCopy.wallpapers || [];
+    var mine = state.reward && state.reward.wallpaper;
+    pair.innerHTML = "";
+    list.forEach(function (item) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wallpaper-card" + (mine === item.id ? " mine" : "");
+      btn.dataset.wallpaper = item.id;
+      var img = document.createElement("img");
+      img.alt = wallpaperLabel(item);
+      img.src = item.src;
+      var caption = document.createElement("span");
+      caption.textContent = wallpaperLabel(item) + (mine === item.id ? " · " + (copy.mine || "") : "");
+      btn.appendChild(img);
+      btn.appendChild(caption);
+      pair.appendChild(btn);
+    });
+  }
+
+  function showWallpaperFull(id) {
+    var item = wallpaperById(id);
+    if (!item) return;
+    viewingWallpaper = id;
+    $("wallpaperChoice").hidden = true;
+    $("wallpaperFull").hidden = false;
+    $("rewardArt").src = item.src;
+    $("rewardArt").alt = wallpaperLabel(item);
+    var copy = rewardUi();
+    $("saveHint").textContent = copy.saveHint || "";
+    $("saveLink").textContent = copy.save || "";
+    $("saveLink").href = item.src;
+    $("saveLink").setAttribute("download", "willa-coal-wallpaper-" + item.id + ".jpg");
+    $("wallpaperOther").textContent = copy.viewOther || "";
+    var isMine = state.reward && state.reward.wallpaper === id;
+    $("wallpaperSet").hidden = !!isMine;
+    $("wallpaperSet").textContent = copy.setMine || "";
+    if (isMine) $("wallpaperOther").textContent = (copy.viewOther || "") ;
   }
 
   function updateGiftChecks() {
@@ -666,11 +741,10 @@
       $("letterSign").textContent = letter.sign || "";
     } else if (step === "art") {
       $("limitedLabel").textContent = copy.limited || "";
-      $("saveHint").textContent = copy.saveHint || "";
-      $("saveLink").textContent = copy.save || "";
-      $("saveLink").href = rewardCopy.illustration;
-      $("rewardArt").src = rewardCopy.illustration;
-      $("rewardArt").alt = copy.artAlt || "";
+      $("wallpaperHint").textContent = copy.pickWallpaper || "";
+      $("wallpaperChoice").hidden = false;
+      $("wallpaperFull").hidden = true;
+      renderWallpaperChoice();
     } else {
       $("wishLabel").textContent = copy.wishPrompt || "";
       var input = $("wishInput");
@@ -712,6 +786,12 @@
     if (rewardStep === "wish" && state.reward) {
       state.reward.wish = Array.from($("wishInput").value).slice(0, 40).join("");
       save();
+    }
+    if (rewardStep === "art" && $("wallpaperFull") && !$("wallpaperFull").hidden) {
+      $("wallpaperFull").hidden = true;
+      $("wallpaperChoice").hidden = false;
+      renderWallpaperChoice();
+      return;
     }
     $("giftDetail").hidden = true;
     $("giftScreen").hidden = false;
@@ -843,6 +923,32 @@
     $("rewardNext").addEventListener("click", function (event) {
       event.stopPropagation();
       backToGifts();
+    });
+    $("wallpaperPair").addEventListener("click", function (event) {
+      var card = event.target.closest(".wallpaper-card");
+      if (!card || !state.reward) return;
+      state.reward.wallpaper = card.dataset.wallpaper;
+      save();
+      if (rewardCopy.wallpapers) {
+        var chosen = wallpaperById(state.reward.wallpaper);
+        if (chosen) $("giftArtImg").src = chosen.src;
+      }
+      renderWallpaperChoice();
+      showWallpaperFull(state.reward.wallpaper);
+    });
+    $("wallpaperOther").addEventListener("click", function () {
+      var list = (rewardCopy && rewardCopy.wallpapers) || [];
+      if (list.length < 2) return;
+      var next = list[0].id === viewingWallpaper ? list[1].id : list[0].id;
+      showWallpaperFull(next);
+    });
+    $("wallpaperSet").addEventListener("click", function () {
+      if (!state.reward || !viewingWallpaper) return;
+      state.reward.wallpaper = viewingWallpaper;
+      save();
+      var chosen = wallpaperById(viewingWallpaper);
+      if (chosen) $("giftArtImg").src = chosen.src;
+      showWallpaperFull(viewingWallpaper);
     });
     document.querySelector(".gift-row").addEventListener("click", function (event) {
       var gift = event.target.closest(".gift");

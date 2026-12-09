@@ -39,8 +39,9 @@
 | `assets/map/lantern-on.png` | 已经点亮的灯 |
 | `assets/map/lantern-spots.json` | 32 个灯的位置，从下往上就是点亮的顺序。一般不用改 |
 | `assets/characters/willa-lantern.png` | Willa 提着灯走在路上。点亮今天这一盏时，她会出现一下 |
-| `assets/rewards/forest-complete.jpg` | 点亮第 32 盏后先出现的整幅画面。竖图，建议 1080×1920。现在是概念图左边裁下来的占位 |
-| `assets/rewards/forest-illustration.jpg` | 限定版插画壁纸。竖图，建议 1080×1440，也可以用 1080×1920 |
+| `assets/rewards/forest-complete.jpg` | 点亮第 32 盏后、礼物页之前的整幅画面：Willa 和 Coal 望着亮起来的许愿树。竖图 1080×1920。打开礼物时才加载 |
+| `assets/rewards/wallpaper-1.jpg` | 限定壁纸之一：Willa 和 Coal 走上灯梯。竖图 1080×1920 |
+| `assets/rewards/wallpaper-2.jpg` | 限定壁纸之二：Willa 和 Coal 坐在许愿树下。竖图 1080×1920 |
 | `assets/rewards/gift-letter.png` | 礼物页上的信封。透明背景 PNG，建议 512×512 |
 | `assets/rewards/golden-leaf.png` | 金色许愿叶（带丝带和星星）。透明背景 PNG，建议 512×512。小徽章也用这张 |
 
@@ -63,7 +64,7 @@
 图画换成同名文件，放好后刷新：
 
 - `assets/rewards/forest-complete.jpg`：竖图，1080×1920
-- `assets/rewards/forest-illustration.jpg`：竖图，1080×1440（或 1080×1920 壁纸）
+- `assets/rewards/wallpaper-1.jpg` 和 `wallpaper-2.jpg`：两张限定壁纸，竖图 1080×1920。打开礼物后可以左右选一张当作「我的壁纸」，另一张也还能看。选中的那张会显示在礼物小图上，之后还能改。
 - `assets/rewards/gift-letter.png`：透明 PNG，512×512
 - `assets/rewards/golden-leaf.png`：透明 PNG，512×512
 

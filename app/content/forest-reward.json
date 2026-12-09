@@ -2,7 +2,20 @@
   "draft": true,
   "draftNote": "草稿。依会改这封信。只改 letter 里的中文和英文，保存后刷新。draftMark 那一行也可以删掉。",
   "complete": "assets/rewards/forest-complete.jpg",
-  "illustration": "assets/rewards/forest-illustration.jpg",
+  "wallpapers": [
+    {
+      "id": "1",
+      "src": "assets/rewards/wallpaper-1.jpg",
+      "zh": "灯梯",
+      "en": "Lantern stairs"
+    },
+    {
+      "id": "2",
+      "src": "assets/rewards/wallpaper-2.jpg",
+      "zh": "许愿树",
+      "en": "Tree of Wishes"
+    }
+  ],
   "letterArt": "assets/rewards/gift-letter.png",
   "leaf": "assets/rewards/golden-leaf.png",
   "screen": {
@@ -45,6 +58,11 @@
       "limited": "限定版插画壁纸",
       "giftLetter": "来自 Coal 的一封信",
       "giftLeaf": "金色许愿叶",
+      "pickWallpaper": "选一张，作为我的壁纸",
+      "mine": "我的壁纸",
+      "setMine": "设为我的壁纸",
+      "viewOther": "看另一张",
+      "thisMine": "这是我的壁纸",
       "saveHint": "长按图片，可以保存",
       "save": "保存",
       "nextArt": "下一份",
@@ -53,6 +71,7 @@
       "keep": "收下这片叶子",
       "done": "好",
       "badge": "看森林的礼物",
+      "continueHint": "轻点继续",
       "artAlt": "限定插画，等依换成自己的画"
     },
     "en": {
@@ -62,6 +81,11 @@
       "limited": "限定版插画壁纸",
       "giftLetter": "A Letter from Coal",
       "giftLeaf": "Golden wish leaf",
+      "pickWallpaper": "Choose one as my wallpaper",
+      "mine": "My wallpaper",
+      "setMine": "Set as my wallpaper",
+      "viewOther": "View the other",
+      "thisMine": "This is my wallpaper",
       "saveHint": "Long-press the picture to save it",
       "save": "Save",
       "nextArt": "Next",
@@ -70,6 +94,7 @@
       "keep": "Keep this leaf",
       "done": "Done",
       "badge": "See the forest gift",
+      "continueHint": "Tap to continue",
       "artAlt": "Limited illustration, waiting for Yi's art"
     }
   }

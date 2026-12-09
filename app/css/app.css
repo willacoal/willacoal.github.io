@@ -629,18 +629,49 @@ body.reward-open { overflow: hidden; }
   position: fixed;
   inset: 0;
   z-index: 50;
+  overflow: hidden;
   background: #070d18;
   opacity: 0;
+  cursor: pointer;
   transition: opacity 0.9s ease;
 }
 .complete-scene[hidden] { display: none; }
 .complete-scene.show { opacity: 1; }
 .complete-scene img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 40%;
+  object-position: center 78%;
+  transform: scale(1.12);
+  transform-origin: center center;
   display: block;
+}
+.complete-scene.show img {
+  animation: complete-rise 6.4s ease-in-out forwards;
+}
+@keyframes complete-rise {
+  0% { object-position: center 82%; transform: scale(1.14); }
+  100% { object-position: center 16%; transform: scale(1.04); }
+}
+.complete-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  color: #f6edd8;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+}
+.complete-scene.show .complete-hint {
+  opacity: 1;
+  transition: opacity 0.6s ease 1.1s;
 }
 
 .reward {
@@ -883,6 +914,76 @@ body.reward-open { overflow: hidden; }
   letter-spacing: 0.08em;
   color: #f0d48a;
 }
+.wallpaper-hint {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 14px;
+  color: #f0e2c4;
+}
+.wallpaper-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.wallpaper-card {
+  appearance: none;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #f6edd8;
+  padding: 0 0 4px;
+  cursor: pointer;
+  font: inherit;
+}
+.wallpaper-card img {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 10px;
+  display: block;
+  background: #0c1424;
+}
+.wallpaper-card.mine {
+  border-color: #f0d48a;
+  box-shadow: 0 0 0 1px rgba(240, 212, 138, 0.4);
+}
+.wallpaper-card span {
+  display: block;
+  margin-top: 6px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.wallpaper-full-actions {
+  display: grid;
+  gap: 8px;
+}
+.wallpaper-other,
+.wallpaper-set {
+  appearance: none;
+  width: 100%;
+  margin-top: 8px;
+  border-radius: 999px;
+  padding: 11px 14px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.wallpaper-other {
+  border: 1px solid rgba(230, 201, 138, 0.7);
+  background: transparent;
+  color: #f6e7c0;
+}
+.wallpaper-set {
+  border: 0;
+  background: linear-gradient(180deg, #f0d48a, #c9963a);
+  color: #3a2a12;
+}
+.wallpaper-set[hidden],
+.wallpaper-other[hidden],
+#wallpaperFull[hidden] { display: none; }
 .reward-art {
   display: block;
   width: 100%;
@@ -1029,7 +1130,9 @@ body.reward-open { overflow: hidden; }
   }
   .willa,
   .complete-scene,
+  .complete-hint,
   .tree-glow { transition: none; }
+  .complete-scene.show img { animation: none; transform: none; object-position: center 30%; }
   .wish-leaf.falling,
   .wish-leaf.landed { opacity: 1; transform: none; }
 }

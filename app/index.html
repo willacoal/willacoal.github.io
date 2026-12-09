@@ -252,7 +252,8 @@
       </article>
       <p class="toast" id="toast" hidden></p>
       <div class="complete-scene" id="completeScene" hidden>
-        <img id="completeImg" alt="" src="assets/rewards/forest-complete.jpg" />
+        <img id="completeImg" alt="" />
+        <p class="complete-hint" id="completeHint"></p>
       </div>
       <div class="reward" id="reward" hidden>
         <div class="gift-screen" id="giftScreen" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
@@ -277,7 +278,7 @@
               <span class="gift-name" id="giftNameLetter"></span>
             </button>
             <button type="button" class="gift" data-gift="art">
-              <span class="gift-art gift-frame"><img id="giftArtImg" alt="" src="assets/rewards/forest-illustration.jpg" /></span>
+              <span class="gift-art gift-frame"><img id="giftArtImg" alt="" /></span>
               <span class="gift-check" aria-hidden="true">✓</span>
               <span class="gift-name" id="giftNameArt"></span>
             </button>
@@ -304,10 +305,18 @@
             </article>
           </div>
           <div class="reward-panel" id="panelArt" data-step="art" hidden>
-            <p class="limited" id="limitedLabel">限定版插画壁纸</p>
-            <img class="reward-art" id="rewardArt" alt="" />
-            <p class="save-hint" id="saveHint"></p>
-            <a class="save-link" id="saveLink" download="willa-coal-forest.jpg"></a>
+            <div id="wallpaperChoice">
+              <p class="limited" id="limitedLabel">限定版插画壁纸</p>
+              <p class="wallpaper-hint" id="wallpaperHint"></p>
+              <div class="wallpaper-pair" id="wallpaperPair"></div>
+            </div>
+            <div id="wallpaperFull" hidden>
+              <img class="reward-art" id="rewardArt" alt="" />
+              <p class="save-hint" id="saveHint"></p>
+              <a class="save-link" id="saveLink" download="willa-coal-wallpaper.jpg"></a>
+              <button type="button" class="wallpaper-other" id="wallpaperOther"></button>
+              <button type="button" class="wallpaper-set" id="wallpaperSet"></button>
+            </div>
           </div>
           <div class="reward-panel" id="panelWish" data-step="wish" hidden>
             <div class="leaf-stage">
