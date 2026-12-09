@@ -38,7 +38,12 @@
 
       <article class="card is-greeting" id="card">
         <header class="card-head">
-          <h2 id="cardTitle">A Little Light · 每日陪伴</h2>
+          <div class="card-title-row">
+            <h2 id="cardTitle">A Little Light · 每日陪伴</h2>
+            <button type="button" class="leaf-badge" id="cardLeaf" hidden>
+              <img src="assets/rewards/golden-leaf.png" alt="" />
+            </button>
+          </div>
           <button type="button" class="icon-btn" id="soundBtn" aria-pressed="false" aria-label="打开喵声">
             <svg id="soundOn" viewBox="0 0 24 24" hidden aria-hidden="true">
               <path d="M4 9.5 h3.2 l4.2-3.2 v11.4 l-4.2-3.2 H4z" fill="currentColor"/>
@@ -55,7 +60,10 @@
         <div class="coal-wrap">
           <button type="button" class="coal-btn" id="coalBtn">
             <span class="coal-visual">
-              <img id="coalImg" class="coal-photo" alt="" hidden />
+              <span class="coal-photos" id="coalPhotos">
+                <img id="coalImg" class="coal-photo" alt="" />
+                <img id="coalImgB" class="coal-photo" alt="" />
+              </span>
               <svg id="coalSvg" class="kitten" data-pose="hello" viewBox="0 0 200 200" aria-hidden="true">
                 <!-- hello: sitting, eyes open -->
                 <g class="pose pose-hello">
@@ -228,18 +236,104 @@
         <div class="moods" id="moods" role="group"></div>
         <section class="forest" aria-labelledby="forestLabel">
           <div class="forest-head">
-            <h3 id="forestLabel">我的森林</h3>
+            <div class="forest-title">
+              <h3 id="forestLabel">我的森林</h3>
+              <button type="button" class="leaf-badge" id="forestLeaf" hidden>
+                <img src="assets/rewards/golden-leaf.png" alt="" />
+              </button>
+            </div>
             <p class="forest-count" id="forestCount"></p>
           </div>
           <div class="forest-scroll" id="forestScroll">
             <div class="forest-map" id="forestMap">
               <img class="forest-map-img" id="forestMapImg" alt="" src="assets/map/forest-map.jpg" />
+              <div class="tree-glow" id="treeGlow" aria-hidden="true"></div>
               <img class="willa" id="willa" alt="" src="assets/characters/willa-lantern.png" />
             </div>
           </div>
         </section>
       </article>
       <p class="toast" id="toast" hidden></p>
+      <div class="complete-scene" id="completeScene" hidden>
+        <img id="completeImg" alt="" />
+        <p class="complete-hint" id="completeHint"></p>
+      </div>
+      <div class="reward" id="reward" hidden>
+        <div class="gift-screen" id="giftScreen" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+          <div class="leaf-field" id="leafField" aria-hidden="true"></div>
+          <button type="button" class="gift-close" id="giftClose" hidden></button>
+          <h2 class="gift-title" id="rewardTitle">
+            <span class="gift-kicker" id="giftKicker">32 Lights</span>
+            <span class="gift-script" id="giftScript">The Tree of Wishes</span>
+          </h2>
+          <p class="gift-sub" id="giftSubEn"></p>
+          <p class="gift-sub gift-sub-zh" id="giftSubZh"></p>
+          <svg class="gold-rule" viewBox="0 0 280 18" aria-hidden="true">
+            <path d="M8 9 H108" stroke="#e6c98a" stroke-width="0.7" fill="none"/>
+            <path d="M172 9 H272" stroke="#e6c98a" stroke-width="0.7" fill="none"/>
+            <path d="M120 9 c8 0 8-5 16-5 s8 5 16 5 8-5 16-5 8 5 16 5" fill="none" stroke="#f0dca0" stroke-width="0.8"/>
+            <circle cx="140" cy="9" r="1.3" fill="#f6e7b8"/>
+          </svg>
+          <div class="gift-row">
+            <button type="button" class="gift" data-gift="letter">
+              <span class="gift-art"><img id="giftLetterImg" alt="" src="assets/rewards/gift-letter.png" /></span>
+              <span class="gift-check" aria-hidden="true">✓</span>
+              <span class="gift-name" id="giftNameLetter"></span>
+            </button>
+            <button type="button" class="gift" data-gift="art">
+              <span class="gift-art gift-frame"><img id="giftArtImg" alt="" /></span>
+              <span class="gift-check" aria-hidden="true">✓</span>
+              <span class="gift-name" id="giftNameArt"></span>
+            </button>
+            <button type="button" class="gift" data-gift="wish">
+              <span class="gift-art"><img id="giftLeafImg" alt="" src="assets/rewards/golden-leaf.png" /></span>
+              <span class="gift-check" aria-hidden="true">✓</span>
+              <span class="gift-name" id="giftNameLeaf"></span>
+            </button>
+          </div>
+          <svg class="gold-rule" viewBox="0 0 280 18" aria-hidden="true">
+            <path d="M20 9 H100" stroke="#e6c98a" stroke-width="0.6" fill="none"/>
+            <path d="M180 9 H260" stroke="#e6c98a" stroke-width="0.6" fill="none"/>
+            <path d="M112 9 h12 l4-4 4 4 h12 l4 4 4-4 h12" fill="none" stroke="#f0dca0" stroke-width="0.7"/>
+          </svg>
+        </div>
+        <div class="gift-detail" id="giftDetail" hidden>
+          <button type="button" class="gift-back" id="giftBack"></button>
+          <div class="reward-panel" id="panelLetter" data-step="letter">
+            <article class="letter-paper is-open" id="letterPaper">
+              <p class="letter-draft" id="letterDraft"></p>
+              <p class="letter-greet" id="letterGreet"></p>
+              <div id="letterBody"></div>
+              <p class="letter-sign" id="letterSign"></p>
+            </article>
+          </div>
+          <div class="reward-panel" id="panelArt" data-step="art" hidden>
+            <div id="wallpaperChoice">
+              <p class="limited" id="limitedLabel">限定版插画壁纸</p>
+              <p class="wallpaper-hint" id="wallpaperHint"></p>
+              <div class="wallpaper-pair" id="wallpaperPair"></div>
+            </div>
+            <div id="wallpaperFull" hidden>
+              <img class="reward-art" id="rewardArt" alt="" />
+              <p class="save-hint" id="saveHint"></p>
+              <a class="save-link" id="saveLink" download="willa-coal-wallpaper.jpg"></a>
+              <button type="button" class="wallpaper-other" id="wallpaperOther"></button>
+              <button type="button" class="wallpaper-set" id="wallpaperSet"></button>
+            </div>
+          </div>
+          <div class="reward-panel" id="panelWish" data-step="wish" hidden>
+            <div class="leaf-stage">
+              <div class="leaf-wrap" id="leafWrap">
+                <img class="wish-leaf" id="wishLeaf" alt="" />
+              </div>
+            </div>
+            <label class="wish-label" id="wishLabel" for="wishInput"></label>
+            <input class="wish-input" id="wishInput" type="text" maxlength="40" autocomplete="off" />
+            <p class="wish-count" id="wishCount">0 / 40</p>
+            <button type="button" class="reward-next" id="rewardNext"></button>
+          </div>
+        </div>
+      </div>
       <noscript><p class="tagline">打开 JavaScript 后，Coal 才能陪你。</p></noscript>
     </main>
     <script src="data.js"></script>
