@@ -9,12 +9,24 @@
 
   function $(id) { return document.getElementById(id); }
 
+  function browserLang() {
+    var nav = "";
+    try { nav = String(navigator.language || navigator.userLanguage || "").toLowerCase(); } catch (e) {}
+    return nav.indexOf("zh") === 0 ? "zh" : "en";
+  }
+
   function readLang() {
+    var q = "";
+    try { q = new URLSearchParams(location.search).get("lang") || ""; } catch (e) {}
+    if (q === "en" || q === "zh") {
+      writeLang(q);
+      return q;
+    }
     try {
       var raw = JSON.parse(localStorage.getItem(KEY) || "");
-      if (raw && raw.lang === "en") return "en";
-    } catch (e) { /* keep Chinese */ }
-    return "zh";
+      if (raw && (raw.lang === "en" || raw.lang === "zh")) return raw.lang;
+    } catch (e) { /* use the browser language */ }
+    return browserLang();
   }
 
   function writeLang(next) {

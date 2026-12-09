@@ -71,6 +71,8 @@ Coal 的五种心情在 `content/coal-moods.json`。每种三句中文、三句�
 
 首页英雄图和陪伴卡片之间，有一张「2027 日历 · 送给你的礼物」。点进去是 `calendar.html`。文字在 `content/calendar.json`。
 
+发给别人看英文版，用这个短链接：`https://willacoal.github.io/calendar/` 。它会打开日历，并把语言记成英文。地址后面也可以自己加 `?lang=en` 或 `?lang=zh`。
+
 全年有两张画，都在 `assets/calendar/`：
 
 | 文件 | 用途 |
