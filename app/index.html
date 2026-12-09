@@ -12,29 +12,20 @@
   </head>
   <body>
     <main class="phone">
-      <header class="top">
-        <h1 class="brand" id="brand">
-          <svg class="leaf" viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M16 28c.2-7 4.2-12.5 12-16.5-2.2 8.2-6.2 13.2-12 16.5z" fill="#6e8f55"/>
-            <path d="M16 28C15.6 20 11.2 12.5 4 8.5 6.2 17 10.4 22.8 16 28z" fill="#2c4a38"/>
-            <path d="M16 27.2V9" stroke="#f4ead8" stroke-width="1.2" stroke-linecap="round"/>
-          </svg>
-          <span id="titleText">Willa &amp; Coal</span>
-        </h1>
+      <header class="home-banner">
+        <picture class="home-banner-art">
+          <source srcset="assets/home-header.webp" type="image/webp" />
+          <img src="assets/home-header.jpg" alt="" width="1500" height="500" fetchpriority="high" />
+        </picture>
+        <div class="home-banner-copy">
+          <h1 class="brand" id="brand">
+            <span id="titleText">Willa &amp; Coal</span>
+            <span class="home-banner-sub">A Little World of Wonder</span>
+          </h1>
+        </div>
         <button type="button" class="lang" id="langBtn">EN</button>
       </header>
       <p class="tagline" id="tagline">每个故事，都从一点光开始。</p>
-
-      <!-- Placeholder hero. Replace this whole section when a home illustration is ready. -->
-      <section class="hero" data-art-slot="hero" aria-hidden="true">
-        <span class="sun"></span>
-        <span class="hill hill-back"></span>
-        <span class="hill hill-front"></span>
-        <span class="tree t1"></span>
-        <span class="tree t2"></span>
-        <span class="tree t3"></span>
-        <span class="path"></span>
-      </section>
 
       <a class="cal-tile" id="calTile" href="calendar.html">
         <span class="cal-mark" aria-hidden="true">
