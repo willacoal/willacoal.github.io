@@ -77,9 +77,11 @@
       base.lang = raw.lang === "en" ? "en" : "zh";
       base.sound = raw.sound === true;
       if (raw.reward && raw.reward.granted) {
+        var seen = raw.reward.seen || {};
         base.reward = {
           granted: true,
-          wish: typeof raw.reward.wish === "string" ? Array.from(raw.reward.wish).slice(0, 40).join("") : ""
+          wish: typeof raw.reward.wish === "string" ? Array.from(raw.reward.wish).slice(0, 40).join("") : "",
+          seen: { letter: !!seen.letter, art: !!seen.art, wish: !!seen.wish }
         };
       }
     } catch (err) {
@@ -533,14 +535,37 @@
   }
 
   function beginReward() {
-    state.reward = { granted: true, wish: (state.reward && state.reward.wish) || "" };
+    state.reward = {
+      granted: true,
+      wish: (state.reward && state.reward.wish) || "",
+      seen: { letter: false, art: false, wish: false }
+    };
     save();
     render();
     revealForest();
     scrollForestToTop().then(function () {
-      return delay(reduceMotion ? 180 : 900);
+      return delay(reduceMotion ? 160 : 800);
     }).then(function () {
-      openReward(false);
+      return showCompleteScene();
+    }).then(function () {
+      openGiftScreen();
+    });
+  }
+
+  function showCompleteScene() {
+    return new Promise(function (resolve) {
+      var scene = $("completeScene");
+      if (!scene) { resolve(); return; }
+      if (rewardCopy && rewardCopy.complete) $("completeImg").src = rewardCopy.complete;
+      scene.hidden = false;
+      requestAnimationFrame(function () { scene.classList.add("show"); });
+      setTimeout(function () {
+        scene.classList.remove("show");
+        setTimeout(function () {
+          scene.hidden = true;
+          resolve();
+        }, reduceMotion ? 0 : 900);
+      }, reduceMotion ? 500 : 2200);
     });
   }
 
@@ -570,14 +595,63 @@
     return rewardCopy.ui[state.lang] || rewardCopy.ui.zh;
   }
 
+  function allGiftsSeen() {
+    var seen = state.reward && state.reward.seen;
+    return !!(seen && seen.letter && seen.art && seen.wish);
+  }
+
+  function ensureFallingLeaves() {
+    var field = $("leafField");
+    if (!field || field.dataset.ready || !rewardCopy) return;
+    field.dataset.ready = "1";
+    for (var i = 0; i < 8; i++) {
+      var img = document.createElement("img");
+      img.src = rewardCopy.leaf;
+      img.alt = "";
+      img.className = "fall-leaf";
+      img.style.left = (4 + (i * 12) % 90) + "%";
+      img.style.width = (14 + (i % 4) * 7) + "px";
+      img.style.animationDuration = (8 + (i % 5) * 1.6) + "s";
+      img.style.animationDelay = (-i * 1.4) + "s";
+      img.style.opacity = String(0.28 + (i % 3) * 0.16);
+      field.appendChild(img);
+    }
+  }
+
+  function fillGiftLabels() {
+    var copy = rewardUi();
+    var screen = rewardCopy.screen || {};
+    $("giftKicker").textContent = screen.title || "32 Lights";
+    $("giftScript").textContent = screen.script || "The Tree of Wishes";
+    $("giftSubEn").textContent = screen.subtitleEn || "";
+    $("giftSubZh").textContent = screen.subtitleZh || "";
+    $("giftNameLetter").textContent = copy.giftLetter || "";
+    $("giftNameArt").textContent = copy.limited || "";
+    $("giftNameLeaf").textContent = copy.giftLeaf || "";
+    var closeLabel = (screen.close && screen.close[state.lang]) || "";
+    $("giftClose").textContent = closeLabel;
+    $("giftBack").textContent = (screen.back && screen.back[state.lang]) || "";
+    if (rewardCopy.letterArt) $("giftLetterImg").src = rewardCopy.letterArt;
+    if (rewardCopy.illustration) $("giftArtImg").src = rewardCopy.illustration;
+    if (rewardCopy.leaf) $("giftLeafImg").src = rewardCopy.leaf;
+  }
+
+  function updateGiftChecks() {
+    var seen = (state.reward && state.reward.seen) || {};
+    var gifts = document.querySelectorAll(".gift");
+    for (var i = 0; i < gifts.length; i++) {
+      var id = gifts[i].getAttribute("data-gift");
+      gifts[i].classList.toggle("seen", !!seen[id]);
+    }
+    if ($("giftClose")) $("giftClose").hidden = !allGiftsSeen();
+  }
+
   function showRewardStep(step) {
     rewardStep = step;
     $("panelLetter").hidden = step !== "letter";
     $("panelArt").hidden = step !== "art";
     $("panelWish").hidden = step !== "wish";
     var copy = rewardUi();
-    var n = step === "letter" ? 1 : (step === "art" ? 2 : 3);
-    $("rewardStep").textContent = (copy.step || "").replace("{n}", String(n));
     if (step === "letter") {
       var letter = (rewardCopy.letter && (rewardCopy.letter[state.lang] || rewardCopy.letter.zh)) || { paragraphs: [] };
       $("letterDraft").textContent = copy.draftMark || "";
@@ -590,12 +664,6 @@
         body.appendChild(p);
       });
       $("letterSign").textContent = letter.sign || "";
-      $("rewardNext").textContent = copy.nextLetter || "";
-      var env = $("envelope");
-      env.classList.remove("is-open");
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { env.classList.add("is-open"); });
-      });
     } else if (step === "art") {
       $("limitedLabel").textContent = copy.limited || "";
       $("saveHint").textContent = copy.saveHint || "";
@@ -603,37 +671,61 @@
       $("saveLink").href = rewardCopy.illustration;
       $("rewardArt").src = rewardCopy.illustration;
       $("rewardArt").alt = copy.artAlt || "";
-      $("rewardNext").textContent = copy.nextArt || "";
     } else {
       $("wishLabel").textContent = copy.wishPrompt || "";
       var input = $("wishInput");
       input.placeholder = copy.wishPlaceholder || "";
       input.value = (state.reward && state.reward.wish) || "";
       updateWishCount();
-      $("rewardNext").textContent = rewardReview ? (copy.done || "") : (copy.keep || "");
+      $("rewardNext").textContent = copy.keep || "";
       var leaf = $("wishLeaf");
       leaf.src = rewardCopy.leaf;
       leaf.classList.remove("falling", "landed");
-      if (reduceMotion) {
-        leaf.classList.add("landed");
-      } else {
-        requestAnimationFrame(function () { leaf.classList.add("falling"); });
-      }
+      if (reduceMotion) leaf.classList.add("landed");
+      else requestAnimationFrame(function () { leaf.classList.add("falling"); });
     }
   }
 
-  function openReward(review) {
+  function openGiftScreen() {
     if (!rewardCopy) return;
-    rewardReview = !!review;
+    ensureFallingLeaves();
+    fillGiftLabels();
+    updateGiftChecks();
+    $("giftDetail").hidden = true;
+    $("giftScreen").hidden = false;
     $("reward").hidden = false;
     document.body.classList.add("reward-open");
-    showRewardStep("letter");
+  }
+
+  function openGift(which) {
+    if (!state.reward) return;
+    if (!state.reward.seen) state.reward.seen = {};
+    state.reward.seen[which] = true;
+    save();
+    updateGiftChecks();
+    $("giftScreen").hidden = true;
+    $("giftDetail").hidden = false;
+    showRewardStep(which);
+  }
+
+  function backToGifts() {
+    if (rewardStep === "wish" && state.reward) {
+      state.reward.wish = Array.from($("wishInput").value).slice(0, 40).join("");
+      save();
+    }
+    $("giftDetail").hidden = true;
+    $("giftScreen").hidden = false;
+    updateGiftChecks();
   }
 
   function closeReward() {
     $("reward").hidden = true;
     document.body.classList.remove("reward-open");
-    $("envelope").classList.remove("is-open");
+    var scene = $("completeScene");
+    if (scene) {
+      scene.hidden = true;
+      scene.classList.remove("show");
+    }
   }
 
   function updateWishCount() {
@@ -647,17 +739,7 @@
   }
 
   function nextReward() {
-    if (rewardStep === "letter") { showRewardStep("art"); return; }
-    if (rewardStep === "art") { showRewardStep("wish"); return; }
-    var wish = Array.from($("wishInput").value).slice(0, 40).join("");
-    if (!state.reward) state.reward = { granted: true, wish: wish };
-    else {
-      state.reward.granted = true;
-      state.reward.wish = wish;
-    }
-    save();
-    closeReward();
-    render();
+    backToGifts();
   }
 
   function showBubble(text) {
@@ -741,24 +823,31 @@
       state.lang = state.lang === "zh" ? "en" : "zh";
       save();
       render();
-      if (!$("reward").hidden && rewardCopy) showRewardStep(rewardStep);
+      if (!$("reward").hidden && rewardCopy) {
+        fillGiftLabels();
+        if (!$("giftDetail").hidden) showRewardStep(rewardStep);
+      }
     });
 
     function onBadge(event) {
       event.preventDefault();
       event.stopPropagation();
-      if (state.reward && state.reward.granted) openReward(true);
+      if (state.reward && state.reward.granted) openGiftScreen();
     }
     $("cardLeaf").addEventListener("click", onBadge);
     $("forestLeaf").addEventListener("click", onBadge);
+    $("giftClose").addEventListener("click", function () {
+      if (allGiftsSeen()) closeReward();
+    });
+    $("giftBack").addEventListener("click", backToGifts);
     $("rewardNext").addEventListener("click", function (event) {
       event.stopPropagation();
-      nextReward();
+      backToGifts();
     });
-    $("reward").addEventListener("click", function (event) {
-      if (rewardStep === "wish") return;
-      if (event.target.closest("a, button, input")) return;
-      nextReward();
+    document.querySelector(".gift-row").addEventListener("click", function (event) {
+      var gift = event.target.closest(".gift");
+      if (!gift) return;
+      openGift(gift.getAttribute("data-gift"));
     });
     $("wishInput").addEventListener("input", updateWishCount);
     $("wishLeaf").addEventListener("animationend", function (event) {

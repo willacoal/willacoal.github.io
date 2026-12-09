@@ -39,8 +39,10 @@
 | `assets/map/lantern-on.png` | 已经点亮的灯 |
 | `assets/map/lantern-spots.json` | 32 个灯的位置，从下往上就是点亮的顺序。一般不用改 |
 | `assets/characters/willa-lantern.png` | Willa 提着灯走在路上。点亮今天这一盏时，她会出现一下 |
-| `assets/rewards/forest-illustration.jpg` | 点亮第 32 盏之后的限定插画。建议竖图，大约 1080×1440 |
-| `assets/rewards/golden-leaf.png` | 金色许愿叶，透明背景，大约 256×256。徽章也会用这张 |
+| `assets/rewards/forest-complete.jpg` | 点亮第 32 盏后先出现的整幅画面。竖图，建议 1080×1920。现在是概念图左边裁下来的占位 |
+| `assets/rewards/forest-illustration.jpg` | 限定版插画壁纸。竖图，建议 1080×1440，也可以用 1080×1920 |
+| `assets/rewards/gift-letter.png` | 礼物页上的信封。透明背景 PNG，建议 512×512 |
+| `assets/rewards/golden-leaf.png` | 金色许愿叶（带丝带和星星）。透明背景 PNG，建议 512×512。小徽章也用这张 |
 
 小猫、灯和 Willa 最好是透明背景的 PNG。心情小图是方形小图。地图用现成的 `forest-map.jpg` 就好。
 
@@ -52,13 +54,20 @@
 
 打开页面时，地图停在最下面的小屋。往上滑，就是往森林深处走。
 
-地图上一共 32 盏灯。点亮最后一盏（大树旁边）时，树会更亮，然后送上一封信、一张限定插画，和一片可以写下愿望的叶子。这个礼物只会给一次。之后数字还会继续加，地图就保持全部点亮，树也还亮着。
+地图上一共 32 盏灯。点亮最后一盏（大树旁边）时，树会更亮，先出现一幅「树下的 Willa 和 Coal」，再打开礼物页：信封、限定插画、许愿叶。三样都看过之后才能关掉。这个礼物只会给一次。之后数字还会继续加，地图就保持全部点亮，树也还亮着。点标题或森林旁边的小叶子，可以再打开礼物页。
 
 ## 改最后的礼物
 
-信在 `content/forest-reward.json`。`letter` 下面有中文和英文，改引号里的字就好。文件顶上写着这是草稿。`draftMark` 是信纸上那一行「草稿」，依改完信之后可以把它改成空的。
+信在 `content/forest-reward.json`。`letter` 下面有中文和英文，改引号里的字就好。文件顶上写着这是草稿。`draftMark` 是信纸上那一行「草稿」，依改完信之后可以把它改成空的。礼物页上的标题和说明也在这个文件的 `screen` 里。
 
-插画换成 `assets/rewards/forest-illustration.jpg`（竖图，大约 1080×1440）。叶子换成 `assets/rewards/golden-leaf.png`（透明背景，大约 256×256）。名字不要改。放好后刷新。
+图画换成同名文件，放好后刷新：
+
+- `assets/rewards/forest-complete.jpg`：竖图，1080×1920
+- `assets/rewards/forest-illustration.jpg`：竖图，1080×1440（或 1080×1920 壁纸）
+- `assets/rewards/gift-letter.png`：透明 PNG，512×512
+- `assets/rewards/golden-leaf.png`：透明 PNG，512×512
+
+名字不要改。
 
 灯的数量、上次点灯的日期、心情记录，都只留在这台手机的浏览器里。没有账号，也不会上传。
 

@@ -1,8 +1,18 @@
 {
   "draft": true,
   "draftNote": "草稿。依会改这封信。只改 letter 里的中文和英文，保存后刷新。draftMark 那一行也可以删掉。",
+  "complete": "assets/rewards/forest-complete.jpg",
   "illustration": "assets/rewards/forest-illustration.jpg",
+  "letterArt": "assets/rewards/gift-letter.png",
   "leaf": "assets/rewards/golden-leaf.png",
+  "screen": {
+    "title": "32 Lights",
+    "script": "The Tree of Wishes",
+    "subtitleEn": "You lit all 32 lanterns. The forest is now full of light. Here are your gifts.",
+    "subtitleZh": "你点亮了全部 32 盏灯笼，整片森林都亮起来了。这是给你的礼物。",
+    "close": { "zh": "收下这些礼物", "en": "Keep these gifts" },
+    "back": { "zh": "返回", "en": "Back" }
+  },
   "letter": {
     "zh": {
       "greeting": "亲爱的你：",
@@ -32,7 +42,9 @@
       "draftMark": "草稿 · 等依改写",
       "step": "礼物 {n} / 3",
       "nextLetter": "读完了",
-      "limited": "限定 · Limited",
+      "limited": "限定版插画壁纸",
+      "giftLetter": "来自 Coal 的一封信",
+      "giftLeaf": "金色许愿叶",
       "saveHint": "长按图片，可以保存",
       "save": "保存",
       "nextArt": "下一份",
@@ -47,7 +59,9 @@
       "draftMark": "Draft — Yi will rewrite this",
       "step": "Gift {n} / 3",
       "nextLetter": "I've read it",
-      "limited": "限定 · Limited",
+      "limited": "限定版插画壁纸",
+      "giftLetter": "A Letter from Coal",
+      "giftLeaf": "Golden wish leaf",
       "saveHint": "Long-press the picture to save it",
       "save": "Save",
       "nextArt": "Next",
