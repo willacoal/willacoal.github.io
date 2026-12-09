@@ -274,22 +274,43 @@
     }
   }
 
+  var motionGen = 0;
+
   function playMoodMotion(motion) {
-    var el = $("coalPhotos");
+    var el = $("coalMotion");
     if (!el) return;
-    if (motion === "breathe" && el.classList.contains("is-breathe")) return;
-    ["is-bounce", "is-wave", "is-sway", "is-breathe", "is-tilt"].forEach(function (name) {
-      el.classList.remove(name);
-    });
-    void el.offsetWidth;
-    var cls = { bounce: "is-bounce", wave: "is-wave", sway: "is-sway", breathe: "is-breathe", tilt: "is-tilt" }[motion];
+    var gestures = ["is-bounce", "is-wave", "is-sway", "is-tilt"];
+    if (reduceMotion) {
+      el.className = "coal-motion";
+      return;
+    }
+    if (motion === "breathe") {
+      if (el.classList.contains("is-breathe") && !gestures.some(function (name) { return el.classList.contains(name); })) return;
+      gestures.forEach(function (name) { el.classList.remove(name); });
+      el.classList.remove("is-idle");
+      el.classList.add("is-breathe");
+      return;
+    }
+    if (motion === "idle") {
+      if (gestures.some(function (name) { return el.classList.contains(name); })) return;
+      el.classList.remove("is-breathe");
+      if (!el.classList.contains("is-idle")) el.classList.add("is-idle");
+      return;
+    }
+    var cls = { bounce: "is-bounce", wave: "is-wave", sway: "is-sway", tilt: "is-tilt" }[motion];
     if (!cls) return;
+    motionGen += 1;
+    var gen = motionGen;
+    el.classList.remove("is-idle", "is-breathe");
+    gestures.forEach(function (name) { el.classList.remove(name); });
+    void el.offsetWidth;
     el.classList.add(cls);
-    if (motion === "breathe") return;
     function done(event) {
       if (event.target !== el) return;
       el.removeEventListener("animationend", done);
+      if (gen !== motionGen) return;
       el.classList.remove(cls);
+      if (state.coalMood !== "sleep") el.classList.add("is-idle");
     }
     el.addEventListener("animationend", done);
   }
@@ -434,6 +455,7 @@
 
     paintCoal(pose);
     if (state.coalMood && moodById(state.coalMood).motion === "breathe") playMoodMotion("breathe");
+    else playMoodMotion("idle");
 
     var buttons = moodsEl.querySelectorAll(".mood");
     for (var i = 0; i < buttons.length; i++) {
