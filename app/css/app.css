@@ -24,7 +24,7 @@ html, body { margin: 0; padding: 0; }
 
 body {
   min-height: 100dvh;
-  background: #e3ecdf;
+  background: #F6EBD3;
   color: var(--ink);
   font-family: var(--sans);
   line-height: 1.5;
@@ -123,6 +123,7 @@ button:focus-visible {
     width: min(1080px, calc(100vw - 64px));
     margin-left: calc(50% - min(540px, 50vw - 32px));
     border-radius: 0 0 28px 28px;
+    box-shadow: 0 12px 32px rgba(90, 64, 40, 0.08);
   }
   .home-banner .brand { font-size: 44px; }
   .home-banner-sub { font-size: 16px; }
